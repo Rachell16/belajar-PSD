@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📊 Belajar Sains Data — UTS STA1381</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --cream: #F5F0E8;
+    --cream-dark: #EDE5D4;
+    --cream-mid: #E8DEC8;
+    --sage: #6B8F71;
+    --sage-light: #A3BFA8;
+    --sage-dark: #4A6B50;
+    --earth: #8B6F47;
+    --earth-light: #C4A882;
+    --earth-pale: #D4BF9E;
+    --terracotta: #B5633A;
+    --terracotta-light: #D4845C;
+    --olive: #8B8B4F;
+    --olive-light: #B8B86B;
+    --charcoal: #3A3530;
+    --charcoal-mid: #5C5248;
+    --stone: #9E9080;
+    --white: #FDFAF5;
+    --shadow: rgba(58,53,48,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--sage-dark) 0%, var(--sage) 50%, var(--olive) 100%);
+    color: var(--white);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    font-size: 16px;
+    opacity: 0.85;
+    max-width: 540px;
+    margin: 0 auto 24px;
+    line-height: 1.6;
+  }
+  .hero-badges {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  }
+  .hero-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--cream-dark);
+    padding: 10px 24px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 2px solid var(--earth-pale);
+    font-size: 13px; font-family: 'DM Mono', monospace; color: var(--charcoal-mid);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .progress-track {
+    flex: 1; height: 8px; background: var(--cream-mid);
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--sage), var(--olive));
+    border-radius: 4px; transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* ── NAV ── */
+  .nav-tabs {
+    display: flex; overflow-x: auto; background: var(--white);
+    border-bottom: 2px solid var(--earth-pale);
+    scrollbar-width: none; gap: 0;
+    position: sticky; top: 38px; z-index: 99;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex-shrink: 0; padding: 14px 20px; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    letter-spacing: 0.5px; border: none; background: none;
+    color: var(--stone); transition: all 0.2s;
+    border-bottom: 3px solid transparent; margin-bottom: -2px;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--sage-dark); background: var(--cream); }
+  .nav-tab.active {
+    color: var(--sage-dark); border-bottom-color: var(--sage-dark);
+    background: var(--cream); font-weight: 600;
+  }
+
+  /* ── CONTENT ── */
+  .content { display: none; padding: 24px; max-width: 960px; margin: 0 auto; }
+  .content.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; color: var(--sage-dark);
+    margin-bottom: 8px;
+  }
+  .section-subtitle {
+    color: var(--stone); font-size: 15px;
+    margin-bottom: 28px; font-style: italic;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white); border-radius: 12px;
+    padding: 24px; margin-bottom: 20px;
+    border: 1px solid var(--earth-pale);
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: 0 4px 20px var(--shadow); }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: var(--earth);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .card p { line-height: 1.75; color: var(--charcoal-mid); margin-bottom: 10px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .highlight {
+    background: linear-gradient(135deg, var(--sage-light)22, var(--cream-mid));
+    border-left: 4px solid var(--sage);
+    padding: 16px 18px; border-radius: 0 8px 8px 0;
+    margin: 14px 0; font-size: 14.5px; line-height: 1.7;
+    color: var(--charcoal);
+  }
+  .highlight.earth {
+    background: linear-gradient(135deg, var(--earth-light)22, var(--cream-mid));
+    border-left-color: var(--earth);
+  }
+  .highlight.terracotta {
+    background: linear-gradient(135deg, var(--terracotta-light)22, var(--cream-mid));
+    border-left-color: var(--terracotta);
+  }
+  .highlight strong { color: var(--charcoal); font-weight: 600; }
+
+  /* ── DEFINITION BOX ── */
+  .def-box {
+    background: var(--cream-dark);
+    border: 2px solid var(--earth-pale);
+    border-radius: 10px; padding: 18px;
+    margin: 16px 0;
+  }
+  .def-box .def-label {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; color: var(--stone);
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .def-box .def-text {
+    font-size: 15px; line-height: 1.7; color: var(--charcoal);
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 16px 0; }
+
+  /* ── MINI CARD ── */
+  .mini-card {
+    background: var(--cream); border: 1px solid var(--earth-pale);
+    border-radius: 10px; padding: 16px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .mini-card .mc-title {
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--sage-dark); font-weight: 600;
+    letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 8px; margin: 20px 0;
+  }
+  .flow-step {
+    background: var(--sage); color: var(--white);
+    border-radius: 8px; padding: 10px 16px;
+    font-size: 13px; font-family: 'DM Mono', monospace;
+    text-align: center; min-width: 110px;
+  }
+  .flow-step.earth { background: var(--earth); }
+  .flow-step.terracotta { background: var(--terracotta); }
+  .flow-step.olive { background: var(--olive); }
+  .flow-arrow {
+    font-size: 20px; color: var(--stone);
+  }
+
+  /* ── TABLE ── */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0; }
+  .tbl th {
+    background: var(--sage-dark); color: var(--white);
+    padding: 10px 12px; text-align: left;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  .tbl td { padding: 9px 12px; border-bottom: 1px solid var(--earth-pale); color: var(--charcoal-mid); line-height: 1.5; }
+  .tbl tr:nth-child(even) td { background: var(--cream); }
+  .tbl tr:hover td { background: var(--cream-mid); }
+
+  /* ── TAG PILLS ── */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .pill {
+    background: var(--earth-light); color: var(--white);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 12.5px; font-family: 'DM Mono', monospace;
+  }
+  .pill.sage { background: var(--sage); }
+  .pill.olive { background: var(--olive); }
+  .pill.terracotta { background: var(--terracotta); }
+
+  /* ── FORMULA ── */
+  .formula {
+    background: var(--charcoal); color: #E8DEC8;
+    border-radius: 8px; padding: 14px 18px;
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    margin: 14px 0; line-height: 1.8;
+    overflow-x: auto;
+  }
+  .formula span { color: var(--sage-light); }
+
+  /* ── INTERACTIVE SCATTER ── */
+  .canvas-wrap {
+    background: var(--white); border: 1px solid var(--earth-pale);
+    border-radius: 10px; overflow: hidden; margin: 16px 0;
+  }
+  canvas { display: block; width: 100%; cursor: crosshair; }
+
+  /* ── QUIZ ── */
+  .quiz-container { margin-top: 12px; }
+  .quiz-q {
+    background: var(--white); border-radius: 12px;
+    padding: 22px; margin-bottom: 18px;
+    border: 1px solid var(--earth-pale);
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .quiz-q .q-num {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--stone); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .quiz-q .q-text {
+    font-size: 15.5px; line-height: 1.65;
+    color: var(--charcoal); margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .q-type-essay textarea {
+    width: 100%; min-height: 110px;
+    border: 2px solid var(--earth-pale); border-radius: 8px;
+    padding: 12px; font-family: 'Source Serif 4', serif;
+    font-size: 14px; color: var(--charcoal);
+    background: var(--cream); resize: vertical;
+    transition: border-color 0.2s; line-height: 1.6;
+  }
+  .q-type-essay textarea:focus {
+    outline: none; border-color: var(--sage);
+    background: var(--white);
+  }
+  .q-type-choice label {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border-radius: 8px;
+    border: 2px solid var(--earth-pale); margin-bottom: 8px;
+    cursor: pointer; transition: all 0.2s;
+    font-size: 14px; line-height: 1.5; color: var(--charcoal-mid);
+  }
+  .q-type-choice label:hover { border-color: var(--sage-light); background: var(--cream); }
+  .q-type-choice input[type=radio] { margin-top: 2px; flex-shrink: 0; accent-color: var(--sage); }
+  .q-type-choice label.correct { border-color: var(--sage); background: #6B8F7122; color: var(--sage-dark); }
+  .q-type-choice label.wrong { border-color: var(--terracotta); background: #B5633A18; color: var(--terracotta); }
+  .q-reveal {
+    display: none; margin-top: 14px;
+    background: linear-gradient(135deg, var(--sage-light)20, var(--cream));
+    border: 1px solid var(--sage-light); border-radius: 8px;
+    padding: 14px; font-size: 14px; line-height: 1.7;
+    color: var(--charcoal);
+  }
+  .q-reveal.show { display: block; animation: fadeIn 0.3s ease; }
+  .q-reveal strong { color: var(--sage-dark); }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 20px; border-radius: 8px; border: none;
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    font-family: 'Source Serif 4', serif; transition: all 0.2s;
+  }
+  .btn-sage { background: var(--sage); color: var(--white); }
+  .btn-sage:hover { background: var(--sage-dark); }
+  .btn-earth { background: var(--earth); color: var(--white); }
+  .btn-earth:hover { background: #7A5F3A; }
+  .btn-terracotta { background: var(--terracotta); color: var(--white); }
+  .btn-outline {
+    background: transparent; color: var(--sage-dark);
+    border: 2px solid var(--sage); 
+  }
+  .btn-outline:hover { background: var(--sage); color: var(--white); }
+
+  .quiz-score-box {
+    background: linear-gradient(135deg, var(--sage-dark), var(--olive));
+    color: var(--white); border-radius: 12px; padding: 24px;
+    text-align: center; margin-top: 20px; display: none;
+  }
+  .quiz-score-box h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 8px; }
+
+  /* ── INTERACTIVE CORRELATION ── */
+  .corr-demo {
+    background: var(--white); border: 1px solid var(--earth-pale);
+    border-radius: 12px; padding: 20px; margin: 16px 0;
+  }
+  .corr-controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; }
+  .slider-group label { font-size: 13px; color: var(--charcoal-mid); font-family: 'DM Mono', monospace; }
+  input[type=range] { accent-color: var(--sage); width: 100%; }
+
+  /* ── CHART BAR ── */
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 0 8px; }
+  .bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar-fill {
+    width: 100%; background: var(--sage);
+    border-radius: 4px 4px 0 0; transition: height 0.5s ease;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 4px; font-size: 11px; color: white;
+    font-family: 'DM Mono', monospace;
+  }
+  .bar-label { font-size: 11px; color: var(--stone); font-family: 'DM Mono', monospace; text-align: center; }
+
+  /* ── ACCORDION ── */
+  .acc-item { border: 1px solid var(--earth-pale); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .acc-head {
+    background: var(--cream); padding: 14px 18px;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600; color: var(--charcoal); font-size: 15px;
+    transition: background 0.2s;
+  }
+  .acc-head:hover { background: var(--cream-mid); }
+  .acc-head .acc-icon { transition: transform 0.3s; font-size: 18px; color: var(--sage); }
+  .acc-body {
+    display: none; padding: 16px 18px; background: var(--white);
+    font-size: 14.5px; line-height: 1.75; color: var(--charcoal-mid);
+    border-top: 1px solid var(--earth-pale);
+  }
+  .acc-body.open { display: block; animation: fadeIn 0.25s ease; }
+
+  /* ── FLASHCARD ── */
+  .flashcard-wrap { perspective: 1000px; margin: 20px 0; }
+  .flashcard {
+    width: 100%; min-height: 200px;
+    position: relative; transform-style: preserve-3d;
+    transition: transform 0.6s ease; cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px; padding: 28px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .fc-front {
+    background: linear-gradient(135deg, var(--sage-dark), var(--sage));
+    color: var(--white); font-size: 18px;
+    font-family: 'Playfair Display', serif;
+  }
+  .fc-back {
+    background: var(--white); border: 2px solid var(--sage-light);
+    transform: rotateY(180deg); font-size: 15px;
+    line-height: 1.7; color: var(--charcoal);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .nav-tab { padding: 12px 14px; font-size: 11px; }
+    .hero { padding: 32px 16px 24px; }
+    .content { padding: 16px; }
+  }
+
+  .badge-count {
+    background: var(--terracotta); color: white;
+    border-radius: 10px; padding: 2px 8px;
+    font-size: 11px; font-family: 'DM Mono', monospace;
+    margin-left: auto;
+  }
+
+  hr.divider { border: none; border-top: 2px dashed var(--earth-pale); margin: 24px 0; }
+
+  .key-concept {
+    background: var(--cream-dark);
+    border: 2px solid var(--olive);
+    border-radius: 10px; padding: 14px 18px;
+    margin: 12px 0; font-size: 14.5px; line-height: 1.7;
+  }
+  .key-concept::before {
+    content: '🔑 '; 
+  }
+
+  .warning-box {
+    background: #B5633A14;
+    border: 2px solid var(--terracotta);
+    border-radius: 10px; padding: 14px 18px;
+    margin: 12px 0; font-size: 14.5px; line-height: 1.7;
+    color: var(--terracotta);
+  }
+
+  .step-list { counter-reset: steps; }
+  .step-item {
+    counter-increment: steps;
+    display: flex; gap: 14px; margin-bottom: 16px; align-items: flex-start;
+  }
+  .step-item::before {
+    content: counter(steps);
+    background: var(--sage-dark); color: white;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; font-size: 13px;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .step-item-content { font-size: 14.5px; line-height: 1.7; color: var(--charcoal-mid); }
+  .step-item-content strong { color: var(--charcoal); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">📚 STA1381 — Pengantar Sains Data</div>
+  <h1>Belajar Sains Data<br>dari Nol 🌿</h1>
+  <p>Panduan lengkap + kuis interaktif untuk persiapan UTS besok. Pelajari dari awal, uji coba sendiri, dan latihan soal essay!</p>
+  <div class="hero-badges">
+    <span class="hero-badge">K1 · Pendahuluan</span>
+    <span class="hero-badge">K2 · Data Gathering</span>
+    <span class="hero-badge">K3 · Data Management</span>
+    <span class="hero-badge">K4 · Visualisasi</span>
+    <span class="hero-badge">K5 · Hubungan Peubah</span>
+    <span class="hero-badge">K6 · Seleksi Peubah</span>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <span style="white-space:nowrap">📖 Progress Belajar</span>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <span id="progressLabel" style="white-space:nowrap">0%</span>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" onclick="showTab(0)">🏠 K1 · Pendahuluan</button>
+  <button class="nav-tab" onclick="showTab(1)">🕸️ K2 · Web Scraping</button>
+  <button class="nav-tab" onclick="showTab(2)">🗄️ K3 · Data Management</button>
+  <button class="nav-tab" onclick="showTab(3)">📊 K4 · Visualisasi</button>
+  <button class="nav-tab" onclick="showTab(4)">🔗 K5 · Hubungan Peubah</button>
+  <button class="nav-tab" onclick="showTab(5)">🔍 K6 · Seleksi Peubah</button>
+  <button class="nav-tab" onclick="showTab(6)">✏️ Kuis Essay</button>
+  <button class="nav-tab" onclick="showTab(7)">⚡ Flashcard</button>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 0: K1 PENDAHULUAN -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content active" id="tab0">
+  <h2 class="section-title">K1 · Pendahuluan: Ruang Lingkup Sains Data</h2>
+  <p class="section-subtitle">Apa itu sains data, kenapa penting, dan bagaimana hubungannya dengan statistika?</p>
+
+  <div class="card">
+    <div class="card-title">📌 Apa itu Statistika?</div>
+    <p>Kata <em>statistika</em> berasal dari kata "statistik" → <strong>penduga parameter</strong>.</p>
+    <div class="def-box">
+      <div class="def-label">Definisi</div>
+      <div class="def-text">Statistika adalah ilmu yang mempelajari teknik-teknik yang diperlukan dalam <strong>pengumpulan data, analisis, dan penarikan kesimpulan</strong> berdasarkan data contoh (sampel) yang mencerminkan ciri populasi.</div>
+    </div>
+    <div class="highlight">
+      <strong>Statistics vs Statistic:</strong> "Statistics" (jamak) = ilmu statistika. "Statistic" (tunggal) = satu nilai ukuran dari data/sampel.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔬 Apa itu Data Science / Sains Data?</div>
+    <div class="def-box">
+      <div class="def-label">Definisi 2.1 (Wikipedia)</div>
+      <div class="def-text">Data science is an <strong>interdisciplinary field</strong> that uses scientific methods, processes, algorithms and systems to extract knowledge and insights from noisy, structured and unstructured data, and apply knowledge from data across a broad range of application domains.</div>
+    </div>
+    <div class="def-box">
+      <div class="def-label">Definisi Sederhana (Sinan Ozdemir, 2016)</div>
+      <div class="def-text">Data science is the art and science of <strong>acquiring knowledge through data</strong>. Kita ambil data → gunakan untuk membuat keputusan, memprediksi masa depan, memahami masa lalu/masa kini, dan menciptakan industri/produk baru.</div>
+    </div>
+    <div class="def-box">
+      <div class="def-label">Definisi Ilmiah (UI Urbana-Champaign)</div>
+      <div class="def-text">Statistics and Data Science is the science of <strong>modeling, summarizing, and analyzing data</strong>, and of using mathematics and computing tools to make predictions and decisions in the face of uncertainty.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🕰️ Sejarah Singkat Sains Data</div>
+    <div class="flow">
+      <div class="flow-step">1962<br><small>John W. Tukey</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step earth">1974<br><small>Data Science</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step terracotta">2001<br><small>Cleveland DS</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step olive">2017<br><small>50 Yrs DS<br>Donoho</small></div>
+    </div>
+    <div class="highlight earth">
+      <strong>John W. Tukey (1962)</strong> dari Bell Laboratories: "Statistics ought to be concerned with data analysis. The field should be defined in terms of a set of problems rather than a set of tools…" → Cikal bakal reformasi dari deskripsi/inferensi ke akuisisi data & prediksi.
+    </div>
+    <div class="highlight">
+      <strong>David Donoho (2017)</strong> — "50 Years of Data Science" — mempertegas bahwa reformasi statistika menuju akuisisi data dan prediksi inilah yang kita kenal sebagai Data Science (Cleveland, 2001).
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗂️ 6 Bidang Kajian Statistika dan Sains Data</div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mc-title">1. Pengumpulan & Akuisisi Data</div>
+        Web scraping, API, survei, sensor — semua cara mendapatkan data mentah dari berbagai sumber.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">2. Manajemen & Penyiapan Data</div>
+        Membersihkan, mengformat, menyusun, dan menyiapkan data agar siap dianalisis.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">3. Eksplorasi Data</div>
+        Menjelajahi pola, distribusi, outlier dengan statistik deskriptif dan visualisasi.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">4. Pemodelan Inferensi & Prediksi</div>
+        Membangun model statistik/ML untuk memahami hubungan dan membuat prediksi.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">5. Visualisasi Data & Komunikasi</div>
+        Menyajikan hasil analisis dalam bentuk grafik yang informatif dan mudah dipahami.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">6. Kontekstualisasi Analitika</div>
+        Menghubungkan temuan data dengan konteks domain, kebijakan, dan keputusan nyata.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 Data Science Life Cycle</div>
+    <div class="flow" style="flex-direction:column; align-items:flex-start;">
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-item-content"><strong>Extracting/Data Extraction</strong> — Mengumpulkan atau mengekstrak semua informasi data dari sumber data untuk pemrosesan atau analisis selanjutnya.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-item-content"><strong>Scrubbing Data (Data Cleaning)</strong> — Data dibersihkan; semua data duplikat dan tidak relevan dihapus. Penting karena data melibatkan berbagai informasi sekunder.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-item-content"><strong>Data Exploration</strong> — Eksplorasi dan visualisasi data untuk segera menemukan wawasan atau menunjukkan wilayah/tren untuk diselidiki lebih lanjut.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-item-content"><strong>Model Building</strong> — Pengaturan metode pengumpulan data, memilih model statistik atau simulasi untuk mendapatkan wawasan dan membuat prediksi.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-item-content"><strong>Data Interpretation</strong> — Pengembangan argumen ilmiah yang masuk akal untuk memahami data dan menerapkan kesimpulan untuk mendapatkan wawasan.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 Pentingnya Statistika & Sains Data</div>
+    <p>Statistika dan Sains Data dapat membantu <strong>meringankan pekerjaan manusia</strong>, misalnya:</p>
+    <div class="highlight">
+      Contoh nyata: Sistem kalender/email yang mengingatkan jadwal rapat penting, lalu Google Maps secara otomatis menunjukkan rute terbaik berdasarkan kondisi lalu lintas real-time.
+    </div>
+    <div class="key-concept">
+      Data → (diproses dengan Statistika & Sains Data) → <strong>Informasi · Keputusan · Rencana Strategis · Aksi/Tindakan</strong>
+    </div>
+    <p>Kutipan penting dari "The Big Data Journey": <em>Structured & Unstructured Data → Load and Store → Analyse/Visualise → Gain Insight</em></p>
+    <div class="highlight earth">Sumber data: Social Media, Images, HTML, Email, Database, Blog, PDF, dll → semuanya bisa menjadi bahan baku analisis sains data.</div>
+  </div>
+
+  <!-- MINI QUIZ K1 -->
+  <div class="card">
+    <div class="card-title">🧠 Latihan Soal — K1</div>
+    <div class="quiz-container" id="quizK1"></div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="btn btn-sage" onclick="checkQuizSection('quizK1')">✅ Cek Jawaban</button>
+      <button class="btn btn-outline" onclick="resetQuizSection('quizK1')">🔄 Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 1: K2 DATA GATHERING / WEB SCRAPING -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content" id="tab1">
+  <h2 class="section-title">K2 · Data Gathering (Web Scraping)</h2>
+  <p class="section-subtitle">Cara mengumpulkan data digital dari web — manual, otomatis, atau via API.</p>
+
+  <div class="card">
+    <div class="card-title">🌐 Apa itu Web Scraping?</div>
+    <div class="def-box">
+      <div class="def-label">Definisi</div>
+      <div class="def-text"><strong>Web scraping</strong> adalah proses pengambilan data dari suatu website.</div>
+    </div>
+    <div class="def-box">
+      <div class="def-label">Web Scraper</div>
+      <div class="def-text"><strong>Web scraper</strong> adalah program (perangkat lunak) yang secara otomatis dapat mengekstrak data yang diperlukan dari satu atau lebih halaman web yang dijadikan target, kemudian menyimpan data tersebut ke dalam suatu sistem database untuk dimanipulasi sesuai kebutuhan.</div>
+    </div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mc-title">🖱️ Manual</div>
+        Menyalin data dengan cara copy-paste dari sebuah website. Lambat, tapi tidak perlu keahlian teknis.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">⚙️ Otomatis</div>
+        Menggunakan koding (Python, R), aplikasi, atau extension browser. Lebih cepat dan scalable.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚙️ Cara Kerja Web Scraper</div>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-item-content"><strong>Masukkan URL</strong> — Tentukan satu atau lebih URL halaman web yang akan di-scraping.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item-content"><strong>Load HTML</strong> — Scraper memuat seluruh kode HTML halaman. Scraper canggih juga bisa membaca elemen CSS dan JavaScript.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item-content"><strong>Ekstrak Data</strong> — Scraper mengekstrak data spesifik yang dipilih pengguna (misalnya nama produk dan harga dari e-commerce).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item-content"><strong>Simpan Output</strong> — Data dikumpulkan dan disimpan dalam format yang mudah dipahami, seperti CSV atau Excel.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ Manfaat Web Scraping</div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mc-title">1. Memantau Harga</div>
+        Mengumpulkan data harga produk dari berbagai e-commerce secara otomatis untuk analisis pasar.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">2. Riset Kompetitor</div>
+        Mencari informasi dari website perusahaan lain untuk analisis kompetitif.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">3. Mendapatkan Leads</div>
+        Mengumpulkan kontak, email, atau informasi pelanggan potensial dari direktori online.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">4. Membandingkan Ulasan</div>
+        Mengumpulkan ribuan review produk/layanan dalam jumlah besar untuk analisis sentimen.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛠️ Teknik-teknik Web Scraping</div>
+    <table class="tbl">
+      <tr><th>No</th><th>Teknik</th><th>Keterangan</th></tr>
+      <tr><td>1</td><td>Menyalin data secara manual</td><td>Copy-paste langsung dari browser</td></tr>
+      <tr><td>2</td><td>Regular Expression (RegEx)</td><td>Pola pencocokan teks untuk mengekstrak data dari string</td></tr>
+      <tr><td>3</td><td>Parsing HTML</td><td>Membaca struktur HTML dengan library seperti BeautifulSoup</td></tr>
+      <tr><td>4</td><td>Menganalisa DOM</td><td>Menggunakan Document Object Model untuk menavigasi elemen HTML</td></tr>
+      <tr><td>5</td><td>Menggunakan XPath</td><td>Query language untuk memilih node dalam dokumen XML/HTML</td></tr>
+      <tr><td>6</td><td>Google Sheet + IMPORTXML</td><td>Formula built-in untuk scraping sederhana langsung di spreadsheet</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚖️ Etika & Legalitas dalam Web Scraping</div>
+    <div class="grid-2">
+      <div class="mini-card" style="border-color: var(--sage)">
+        <div class="mc-title" style="color:var(--sage-dark)">📋 Etika</div>
+        • Jangan merusak server atau membebani bandwidth<br>
+        • Hargai privasi dan hak cipta<br>
+        • Scrape dengan frekuensi yang wajar
+      </div>
+      <div class="mini-card" style="border-color: var(--terracotta)">
+        <div class="mc-title" style="color:var(--terracotta)">⚖️ Legalitas</div>
+        • Ikuti Terms of Service (ToS) website<br>
+        • Hindari scraping data personal/sensitif<br>
+        • Beberapa negara melindungi data via regulasi (GDPR, UU PDP)
+      </div>
+    </div>
+    <div class="key-concept">
+      <strong>robots.txt</strong> — File yang digunakan website untuk memberi instruksi kepada crawler tentang halaman mana yang boleh dan tidak boleh diakses. robots.txt = pedoman etika; crawler profesional selalu mematuhinya.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔌 Web Scraping vs API</div>
+    <div class="def-box">
+      <div class="def-label">API (Application Programming Interface)</div>
+      <div class="def-text">Sekumpulan aturan dan mekanisme yang memungkinkan satu aplikasi berkomunikasi dengan aplikasi lain tanpa perlu mengetahui bagaimana sistem tersebut dibangun. API adalah <strong>"jembatan"</strong> yang menghubungkan satu software dengan software lain.</div>
+    </div>
+    <div class="highlight">
+      <strong>Analogi:</strong> API seperti menu di restoran — menunjukkan apa yang tersedia, kita pesan (request), dan menerima hasilnya (response).
+    </div>
+    <table class="tbl">
+      <tr><th>Aspek</th><th>API</th><th>Web Scraping</th></tr>
+      <tr><td>Ketersediaan</td><td>Resmi disediakan website</td><td>Saat API tidak tersedia</td></tr>
+      <tr><td>Stabilitas</td><td>Stabil, terstruktur</td><td>Bisa berubah jika HTML berubah</td></tr>
+      <tr><td>Legalitas</td><td>Resmi & legal</td><td>Perlu cek ToS</td></tr>
+      <tr><td>Format data</td><td>JSON/XML terstruktur</td><td>Perlu parsing ekstra</td></tr>
+      <tr><td>Batasan</td><td>Rate limit, API key</td><td>Lebih bebas (tapi berisiko)</td></tr>
+    </table>
+    <div class="highlight earth">
+      <strong>Contoh API Populer:</strong><br>
+      • OpenWeather API — data cuaca<br>
+      • Twitter/X API — data media sosial<br>
+      • CoinGecko API — data harga kripto<br>
+      • Public APIs List (github.com/public-apis/public-apis) — kumpulan API publik
+    </div>
+    <div class="highlight">
+      <strong>Cara mendapat data digital:</strong><br>
+      1. <strong>Via API</strong> — ketika website secara resmi membagikan datanya<br>
+      2. <strong>Via Web Scraping</strong> — ketika website tidak menyediakan API tapi data tetap tampil di halaman web
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 Latihan Soal — K2</div>
+    <div class="quiz-container" id="quizK2"></div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="btn btn-sage" onclick="checkQuizSection('quizK2')">✅ Cek Jawaban</button>
+      <button class="btn btn-outline" onclick="resetQuizSection('quizK2')">🔄 Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 2: K3 DATA MANAGEMENT -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content" id="tab2">
+  <h2 class="section-title">K3 · Data Management</h2>
+  <p class="section-subtitle">Mengolah data mentah hasil scraping menjadi data yang bersih, terstruktur, dan siap dianalisis.</p>
+
+  <div class="card">
+    <div class="card-title">🗄️ Apa itu Manajemen Data?</div>
+    <div class="def-box">
+      <div class="def-label">Definisi</div>
+      <div class="def-text">Manajemen data adalah proses mengolah data yang sudah diperoleh (misalnya dari web scraping) untuk: <br>• <strong>Menyesuaikan format peubah</strong> (numerik, teks, faktor, dll)<br>• <strong>Menyusun peubah-peubah tertentu</strong> agar siap dianalisis</div>
+    </div>
+    <div class="highlight">Data mentah dari web scraping biasanya "kotor" — masih ada karakter aneh, satuan yang tidak konsisten, missing values, dll. Manajemen data adalah langkah penting sebelum analisis!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔤 Regular Expression (RegEx)</div>
+    <p>RegEx adalah pola pencocokan teks yang sangat powerful untuk mengekstrak, mengganti, atau membersihkan string data.</p>
+    <div class="def-box">
+      <div class="def-label">Contoh masalah nyata</div>
+      <div class="def-text">Data jarak mobil bekas hasil scraping: <code>"93.142 km, Automatic, Tangerang Selatan"</code><br>→ Masih dalam satu string! Perlu dipisah menjadi 3 peubah: jarak, transmisi, lokasi.</div>
+    </div>
+    <div class="highlight earth">
+      <strong>Fungsi RegEx penting (R — library stringr):</strong><br>
+      • <code>str_extract()</code> — mengekstrak pola pertama yang cocok<br>
+      • <code>str_extract_all()</code> — mengekstrak semua pola yang cocok<br>
+      • <code>str_replace()</code> — mengganti pola pertama dengan string baru<br>
+      • <code>str_replace_all()</code> — mengganti semua pola yang cocok<br>
+      • <code>str_remove_all()</code> — menghapus semua pola yang cocok
+    </div>
+    <div class="highlight">
+      <strong>Pola RegEx dasar:</strong><br>
+      • <code>[0-9]+</code> → satu atau lebih digit angka<br>
+      • <code>[A-Za-z]+</code> → satu atau lebih huruf (besar/kecil)<br>
+      • <code>[^a-z0-9]</code> → bukan huruf kecil atau angka (negasi)<br>
+      • <code>\d+</code> → digit, <code>\w+</code> → word chars, <code>\s</code> → spasi
+    </div>
+    <div class="formula">
+      <span># Contoh di R:</span><br>
+      h1 &lt;- str_remove_all(harga.hp, "[.]")<br>
+      h2 &lt;- str_extract_all(h1, "[0-9]+")<br>
+      h3 &lt;- as.numeric(h2)  <span># Ubah ke numerik</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 Konversi Tipe Data</div>
+    <p>Setelah ekstraksi, data perlu dikonversi ke tipe yang tepat:</p>
+    <table class="tbl">
+      <tr><th>Fungsi R</th><th>Kegunaan</th><th>Contoh</th></tr>
+      <tr><td><code>as.numeric()</code></td><td>Ubah ke numerik</td><td>"93.142" → 93.142</td></tr>
+      <tr><td><code>as.character()</code></td><td>Ubah ke teks</td><td>123 → "123"</td></tr>
+      <tr><td><code>as.factor()</code></td><td>Ubah ke kategori</td><td>"Automatic" → level faktor</td></tr>
+      <tr><td><code>as.integer()</code></td><td>Ubah ke bilangan bulat</td><td>3.7 → 3</td></tr>
+      <tr><td><code>as.Date()</code></td><td>Ubah ke tanggal</td><td>"2025-01-01" → Date</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📦 Struktur Data di R</div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mc-title">str(data)</div>
+        Melihat struktur data frame: jumlah observasi, variabel, tipe masing-masing variabel.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">head(data)</div>
+        Melihat 6 baris pertama data frame.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">summary(data)</div>
+        Statistik deskriptif: min, max, mean, median, quartile untuk tiap variabel.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">length(x) / nrow(data)</div>
+        Menghitung jumlah elemen vector / jumlah baris data frame.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📝 Text Processing — Tokenization</div>
+    <p>Untuk data teks (komentar, ulasan, dll), perlu diproses terlebih dahulu:</p>
+    <div class="def-box">
+      <div class="def-label">Tokenization</div>
+      <div class="def-text">Memecah teks menjadi unit-unit lebih kecil (token). Ada dua cara utama:<br>• <strong>Sentence Tokenization</strong> → memecah teks menjadi kalimat<br>• <strong>Word Tokenization</strong> → memecah teks menjadi kata</div>
+    </div>
+    <div class="formula">
+      <span># Python — NLTK</span><br>
+      import nltk<br>
+      from nltk.tokenize import sent_tokenize<br>
+      nltk.download('punkt')<br><br>
+      text = "Data Science is important. It helps us make decisions."<br>
+      sentences = sent_tokenize(text)<br>
+      <span># Output: ['Data Science is important.', 'It helps us make decisions.']</span>
+    </div>
+    <div class="highlight">
+      Setelah tokenization, biasanya dilanjutkan dengan: <strong>stopword removal</strong> (buang kata tidak penting seperti "dan", "atau"), <strong>stemming/lemmatization</strong> (ubah ke kata dasar), dan <strong>TF-IDF</strong> untuk weighting.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">❓ Missing Values</div>
+    <div class="def-box">
+      <div class="def-label">Apa itu Missing Value?</div>
+      <div class="def-text">Nilai yang tidak tersedia (NA/NULL/NaN) dalam dataset. Sumber: data tidak diisi, scraping gagal, sensor error, dll.</div>
+    </div>
+    <div class="highlight terracotta">
+      <strong>Cara menangani missing values:</strong><br>
+      • <strong>Hapus baris</strong> — na.omit() — jika missing sedikit<br>
+      • <strong>Imputasi mean/median</strong> — ganti dengan rata-rata/median kolom<br>
+      • <strong>Imputasi mode</strong> — untuk variabel kategorik<br>
+      • <strong>Imputasi model</strong> — prediksi nilai dari variabel lain (KNN, dll)
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 Latihan Soal — K3</div>
+    <div class="quiz-container" id="quizK3"></div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="btn btn-sage" onclick="checkQuizSection('quizK3')">✅ Cek Jawaban</button>
+      <button class="btn btn-outline" onclick="resetQuizSection('quizK3')">🔄 Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 3: K4 VISUALISASI -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content" id="tab3">
+  <h2 class="section-title">K4 · Eksplorasi & Visualisasi Data</h2>
+  <p class="section-subtitle">Menyajikan informasi dalam bentuk gambar/grafik yang diperoleh dari data melalui proses analitika.</p>
+
+  <div class="card">
+    <div class="card-title">📊 Apa itu Visualisasi Data?</div>
+    <div class="def-box">
+      <div class="def-label">Definisi</div>
+      <div class="def-text">Visualisasi data adalah <strong>penyajian informasi dalam bentuk gambar atau grafik</strong> yang diperoleh dari data melalui proses analitika. — "A picture is worth a thousand words… if you know how to read it" (Alberto Cairo, 2019)</div>
+    </div>
+    <div class="grid-2">
+      <div class="mini-card" style="border-color: var(--sage)">
+        <div class="mc-title" style="color:var(--sage-dark)">🔍 Selama Proses Analisis</div>
+        Digunakan untuk mengeksplorasi data, menemukan pola tersembunyi, outlier, dan distribusi — sebelum kesimpulan dibuat.
+      </div>
+      <div class="mini-card" style="border-color: var(--earth)">
+        <div class="mc-title" style="color:var(--earth)">📢 Setelah Proses Analisis</div>
+        Meringkas informasi, menyampaikan cerita data, membantu pembuat keputusan, mengarahkan audiens ke fokus utama.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📐 Skala dalam Grafik</div>
+    <p>Skala menerjemahkan <strong>nilai data menjadi isyarat visual</strong>. Pertanyaan utama: bagaimana jarak dalam grafik diterjemahkan menjadi perbedaan kuantitas yang berarti?</p>
+    <div class="warning-box">
+      ⚠️ Tersesat dengan skala itu mudah → berpotensi <strong>mendistorsi informasi</strong>! Misalnya sumbu Y tidak dimulai dari 0 bisa membuat perbedaan kecil tampak dramatis.
+    </div>
+  </div>
+
+  <!-- INTERACTIVE BAR CHART -->
+  <div class="card">
+    <div class="card-title">🎮 Demo Interaktif: Bar Chart</div>
+    <p style="margin-bottom:12px;">Ubah nilai slider untuk melihat bagaimana data berubah di grafik:</p>
+    <div class="grid-3" id="barSliders"></div>
+    <div style="margin-top:16px; background:var(--cream); border-radius:10px; padding:20px; border:1px solid var(--earth-pale);">
+      <div class="chart-bars" id="barChart"></div>
+      <div style="text-align:center; margin-top:8px; font-size:12px; color:var(--stone); font-family:'DM Mono',monospace;">
+        Produk A · B · C · D · E (Penjualan)
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗂️ Jenis-jenis Visualisasi & Kegunaannya</div>
+    
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        📊 Visualisasi Besaran & Perbandingan <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <div class="grid-3">
+          <div class="mini-card">
+            <div class="mc-title">Bar Chart ✅</div>
+            Membandingkan nilai antar kategori. Paling umum dan mudah dibaca. Cocok untuk data ordinal/nominal.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Lollipop Chart ✅</div>
+            Varian bar chart yang lebih ringkas dan elegan. Titik di ujung menunjukkan nilai.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Radar Chart ✅</div>
+            Membandingkan banyak dimensi sekaligus. Cocok untuk profil kemampuan/performa.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        🥧 Visualisasi Proporsi <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <div class="grid-3">
+          <div class="mini-card">
+            <div class="mc-title">Pie Chart ✅</div>
+            Menampilkan proporsi dari keseluruhan. Hindari jika terlalu banyak kategori (>6).
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Donut Chart ✅</div>
+            Varian pie chart dengan lubang di tengah. Lebih modern, bisa tampilkan nilai di tengah.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Treemap Chart ✅</div>
+            Menampilkan proporsi hierarkis dengan kotak bersarang. Efektif untuk data berjenjang.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        📈 Visualisasi Distribusi <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <div class="grid-3">
+          <div class="mini-card">
+            <div class="mc-title">Histogram ✅</div>
+            Menampilkan distribusi frekuensi variabel numerik. Sumbu X = nilai, Y = frekuensi.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Density Plot ✅</div>
+            Versi smoothed dari histogram. Menampilkan bentuk distribusi yang lebih halus.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Boxplot ✅</div>
+            Menampilkan Q1, median, Q3, whisker, dan outlier. Bagus untuk perbandingan antar grup.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        🔗 Visualisasi Hubungan Antar Variabel <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <div class="grid-3">
+          <div class="mini-card">
+            <div class="mc-title">Scatter Plot ✅</div>
+            Menampilkan hubungan dua variabel numerik. Bisa ditambahkan trend line. Deteksi korelasi, klaster, outlier.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Hexbin Plot ✅</div>
+            Scatter plot untuk dataset besar. Menampilkan kepadatan dalam sel hexagon.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Contour Plot ✅</div>
+            Seperti peta topografi untuk data. Berguna untuk distribusi 2D yang padat.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        📅 Visualisasi Tren Waktu <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <div class="grid-3">
+          <div class="mini-card">
+            <div class="mc-title">Line Chart ✅</div>
+            Menampilkan perubahan nilai dari waktu ke waktu. Cocok untuk data time series.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Area Chart ✅</div>
+            Seperti line chart tapi area di bawah garis diisi. Menekankan volume kumulatif.
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">Candlestick ✅</div>
+            Khusus data keuangan/saham. Menampilkan open, high, low, close dalam satu grafik.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SCATTER PLOT -->
+  <div class="card">
+    <div class="card-title">🎮 Demo Interaktif: Scatter Plot</div>
+    <p>Klik pada area grafik untuk menambah titik data dan lihat bagaimana pola terbentuk:</p>
+    <div class="canvas-wrap">
+      <canvas id="scatterCanvas" height="280"></canvas>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+      <button class="btn btn-sage" onclick="clearScatter()">🗑️ Hapus Semua</button>
+      <button class="btn btn-outline" onclick="addRandomScatter()">🎲 Tambah Acak</button>
+      <span id="scatterInfo" style="font-family:'DM Mono',monospace; font-size:13px; color:var(--stone); display:flex; align-items:center;">
+        Klik untuk tambah titik
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 Latihan Soal — K4</div>
+    <div class="quiz-container" id="quizK4"></div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="btn btn-sage" onclick="checkQuizSection('quizK4')">✅ Cek Jawaban</button>
+      <button class="btn btn-outline" onclick="resetQuizSection('quizK4')">🔄 Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 4: K5 HUBUNGAN ANTAR PEUBAH -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content" id="tab4">
+  <h2 class="section-title">K5 · Hubungan Antar Peubah (Variables Association)</h2>
+  <p class="section-subtitle">Mengidentifikasi dan mengukur kekuatan serta arah hubungan antar variabel dalam data.</p>
+
+  <div class="card">
+    <div class="card-title">🔍 Mengapa Penting?</div>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-item-content"><strong>Feature Engineering</strong> — Mengetahui fitur mana yang saling berhubungan bermakna dan bagaimana kombinasi antarfitur dapat memberikan sinyal lebih kuat terhadap target. Membantu menentukan fitur paling relevan.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item-content"><strong>Pemilihan Model</strong> — Memahami hubungan antarfitur membantu menentukan pendekatan tepat: apakah model linear cukup, atau perlu model berbasis pohon (tree-based) yang mampu menangkap hubungan non-linear.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item-content"><strong>Pemeriksaan Kualitas Data</strong> — Analisis interaksi dapat mendeteksi redundansi antarfitur, ketidakseimbangan data, atau hubungan tak terduga yang mengindikasikan masalah pada data.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 4 Jenis Hubungan Antar Peubah</div>
+    <table class="tbl">
+      <tr><th>Jenis</th><th>Contoh Variabel</th><th>Visualisasi Utama</th><th>Ukuran Statistik</th></tr>
+      <tr><td><strong>Numeric vs Numeric</strong></td><td>Tinggi badan vs Berat badan</td><td>Scatter plot, Hexbin, Contour</td><td>Korelasi Pearson (r)</td></tr>
+      <tr><td><strong>Numeric vs Categoric</strong></td><td>Gaji vs Departemen</td><td>Boxplot, Violin plot, Ridge plot</td><td>Point Biserial, ANOVA</td></tr>
+      <tr><td><strong>Categoric vs Categoric</strong></td><td>Jenis kelamin vs Status pekerjaan</td><td>Mosaic plot, Grouped bar chart</td><td>Koefisien Phi (φ)</td></tr>
+      <tr><td><strong>Multiple Variables</strong></td><td>Banyak variabel sekaligus</td><td>Correlation heatmap, Pair plot</td><td>Correlation matrix</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📐 Analisis Korelasi</div>
+    <div class="def-box">
+      <div class="def-label">Definisi</div>
+      <div class="def-text">Analisis korelasi mengukur <strong>derajat ketergantungan</strong> antara dua peubah.</div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        🔢 Korelasi Pearson (2 Peubah Kontinu) <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>Digunakan ketika <strong>kedua variabel bersifat kontinu (numerik)</strong>.</p>
+        <div class="formula">
+          r = Cov(XY) / (Sx × Sy)<br><br>
+          <span>di mana:</span><br>
+          Cov(XY) = Kovarians antara X dan Y<br>
+          Sx = Simpangan baku X<br>
+          Sy = Simpangan baku Y<br><br>
+          <span>Nilai r berkisar antara -1 sampai +1</span>
+        </div>
+        <table class="tbl">
+          <tr><th>Nilai r</th><th>Interpretasi</th></tr>
+          <tr><td>r = +1</td><td>Korelasi positif sempurna</td></tr>
+          <tr><td>0.7 ≤ r &lt; 1</td><td>Korelasi positif kuat</td></tr>
+          <tr><td>0.3 ≤ r &lt; 0.7</td><td>Korelasi positif sedang</td></tr>
+          <tr><td>0 &lt; r &lt; 0.3</td><td>Korelasi positif lemah</td></tr>
+          <tr><td>r = 0</td><td>Tidak ada korelasi linear</td></tr>
+          <tr><td>-0.3 &lt; r &lt; 0</td><td>Korelasi negatif lemah</td></tr>
+          <tr><td>-0.7 &lt; r ≤ -0.3</td><td>Korelasi negatif sedang</td></tr>
+          <tr><td>-1 &lt; r ≤ -0.7</td><td>Korelasi negatif kuat</td></tr>
+          <tr><td>r = -1</td><td>Korelasi negatif sempurna</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        📍 Point Biserial Correlation (Numerik vs Biner) <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>Digunakan ketika <strong>X adalah peubah biner (0/1) dan Y adalah peubah numerik kontinu</strong>.</p>
+        <div class="formula">
+          r_pb = Cov(XY) / (Sx × Sy)<br><br>
+          <span>Rumusnya sama dengan Pearson!</span><br>
+          Point Biserial adalah turunan (special case) dari korelasi Pearson.
+        </div>
+        <div class="highlight">
+          <strong>Contoh:</strong> X = Jenis kelamin (0=Male, 1=Female), Y = Nilai ujian.<br>
+          r_pb = 1.76 / (0.497 × 9.17) = 0.386 → korelasi positif sedang.
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        φ Koefisien Phi (2 Peubah Biner) <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>Digunakan ketika <strong>kedua variabel bersifat biner (0/1)</strong>.</p>
+        <div class="formula">
+          r_XY = φ_XY = Cov(XY) / (Sx × Sy)<br><br>
+          <span>Contoh:</span><br>
+          X = Gender (0=Male, 1=Female)<br>
+          Y = Kepemilikan properti (0=Tidak, 1=Ya)<br>
+          r_XY = -0.13 / (0.52 × 0.51) = -0.465 → korelasi negatif sedang
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        🏆 Spearman & Kendall (Variabel Ordinal) <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>Untuk variabel ordinal (berskala peringkat), digunakan <strong>rank-order correlation</strong>:</p>
+        <div class="highlight">
+          <strong>Spearman rank-order correlation (ρ)</strong> — Korelasi berdasarkan peringkat data, bukan nilai asli. Lebih robust terhadap outlier dan distribusi non-normal.<br><br>
+          <strong>Kendall tau (τ)</strong> — Ukuran korelasi berbasis konkordansi/diskordansi pasangan data.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE CORRELATION DEMO -->
+  <div class="card">
+    <div class="card-title">🎮 Demo Interaktif: Visualisasi Korelasi</div>
+    <div class="corr-demo">
+      <div class="corr-controls">
+        <div class="slider-group">
+          <label>Kekuatan Korelasi: <strong id="corrVal">0.7</strong></label>
+          <input type="range" min="-1" max="1" step="0.05" value="0.7" id="corrSlider" oninput="updateCorrDemo()">
+        </div>
+        <div class="slider-group">
+          <label>Jumlah Titik: <strong id="nVal">50</strong></label>
+          <input type="range" min="10" max="100" step="5" value="50" id="nSlider" oninput="updateCorrDemo()">
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="corrCanvas" height="250"></canvas>
+      </div>
+      <div style="text-align:center; margin-top:10px; font-family:'DM Mono',monospace; font-size:13px; color:var(--charcoal-mid);">
+        Korelasi Pearson r = <strong id="corrDisplay">0.70</strong> — <span id="corrInterpret">Korelasi positif kuat</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 Latihan Soal — K5</div>
+    <div class="quiz-container" id="quizK5"></div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="btn btn-sage" onclick="checkQuizSection('quizK5')">✅ Cek Jawaban</button>
+      <button class="btn btn-outline" onclick="resetQuizSection('quizK5')">🔄 Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 5: K6 SELEKSI PEUBAH / FILTERING -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content" id="tab5">
+  <h2 class="section-title">K6 · Seleksi Peubah & Filtering</h2>
+  <p class="section-subtitle">Memilih variabel-variabel yang paling penting dan relevan untuk membangun model yang baik.</p>
+
+  <div class="card">
+    <div class="card-title">❓ Mengapa Perlu Seleksi Peubah?</div>
+    <div class="def-box">
+      <div class="def-label">Konteks</div>
+      <div class="def-text">Dalam model linear: Y = β₀ + β₁X₁ + ... + βₚXₚ + ε<br>Kita perlu memilih prediktor mana (X₁, X₂, ..., Xₚ) yang benar-benar penting untuk menjelaskan Y.</div>
+    </div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mc-title">1. Mengurangi Overfitting</div>
+        Terlalu banyak peubah → model "menghafal" data latih → tidak bisa generalisasi ke data baru.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">2. Meningkatkan Akurasi & Stabilitas</div>
+        Seleksi peubah membantu model fokus pada sinyal yang benar-benar penting.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">3. Mengurangi Dimensi</div>
+        Dari ratusan variabel menjadi puluhan yang relevan → lebih efisien.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">4. Mempercepat Komputasi</div>
+        Lebih sedikit variabel = waktu komputasi lebih cepat, terutama untuk dataset besar.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">5. Meningkatkan Interpretabilitas</div>
+        Model dengan 5–10 peubah penting jauh lebih mudah dijelaskan dibanding model dengan 200 peubah.
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">6. Mengurangi Biaya</div>
+        Mengurangi biaya pengumpulan data jika tidak semua variabel perlu dikumpulkan.
+      </div>
+    </div>
+    <div class="warning-box">
+      ⚠️ <strong>Masalah OLS ketika p >> n:</strong> Penduga OLS tidak lagi bersifat tak bias terbaik (BLUE) ketika jumlah peubah (p) jauh lebih besar dari jumlah observasi (n). OLS bahkan bisa gagal total!
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔽 Metode Filtering (Filter Method)</div>
+    <div class="def-box">
+      <div class="def-label">Definisi</div>
+      <div class="def-text">Metode filter bekerja dengan <strong>menyaring fitur yang kurang penting</strong> dan mempertahankan fitur yang memberikan nilai tambah pada model. Penilaian dilakukan berdasarkan sifat statistik intrinsik, tanpa menggunakan model pembelajaran mesin tertentu → lebih efisien secara komputasi.</div>
+    </div>
+    <div class="highlight">
+      <strong>Alur kerja metode filtering:</strong><br>
+      1. Hitung skor signifikansi setiap fitur terhadap variabel target<br>
+      2. Beri peringkat fitur berdasarkan skor tersebut<br>
+      3. Pilih k fitur teratas / fitur dengan skor di atas threshold
+    </div>
+
+    <hr class="divider">
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        χ² Chi-squared Test (Kategorik vs Kategorik) <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>Uji Chi-square digunakan untuk menentukan <strong>ada atau tidaknya hubungan antara dua fitur kategorik</strong> (biner maupun multikelas).</p>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-item-content">Tetapkan hipotesis: <strong>H₀</strong> = tidak ada hubungan, <strong>H₁</strong> = ada hubungan signifikan</div>
+          </div>
+          <div class="step-item">
+            <div class="step-item-content">Bandingkan frekuensi yang <strong>diamati</strong> vs frekuensi yang <strong>diharapkan</strong> jika tidak ada hubungan</div>
+          </div>
+          <div class="step-item">
+            <div class="step-item-content">Hitung <strong>p-value</strong>: jika p-value kecil dan frekuensi observasi sangat berbeda dari harapan → H₀ ditolak → ada hubungan</div>
+          </div>
+          <div class="step-item">
+            <div class="step-item-content">Gunakan p-value untuk memberi peringkat fitur</div>
+          </div>
+        </div>
+        <div class="highlight">
+          <strong>Kriteria seleksi fitur:</strong><br>
+          1. Pilih fitur dengan p-value terkecil<br>
+          2. Pilih fitur dengan p-value &lt; 0.05 (signifikan)<br>
+          3. Pilih k fitur sesuai urutan p-value
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        F ANOVA F-test (Numerik vs Kategorik) <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>ANOVA (Analysis of Variance) digunakan ketika fitur numerik dan target kategorik. Mengukur seberapa besar variasi antar grup dibanding variasi dalam grup.</p>
+        <div class="formula">
+          <span># Python — sklearn</span><br>
+          from sklearn.feature_selection import f_classif, SelectKBest<br><br>
+          univariate = f_classif(X_train, y_train)<br>
+          sel = SelectKBest(f_classif, k=10).fit(X_train, y_train)<br>
+          X_train.columns[sel.get_support()]
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        r Korelasi (Numerik vs Numerik) <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>Untuk fitur numerik vs target numerik, gunakan korelasi Pearson atau Spearman sebagai skor seleksi. Fitur dengan korelasi absolut tinggi terhadap target lebih penting.</p>
+        <div class="highlight">
+          Pilih fitur dengan |r| > threshold (misalnya 0.3 atau 0.5 dengan target).
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        📝 Filtering dalam Text Analytics <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        <p>Seleksi fitur dengan metode filter dalam <strong>analisis teks</strong> adalah langkah prapemrosesan penting untuk mengurangi data teks berdimensi tinggi (ribuan kata unik/N-gram) menjadi himpunan bagian yang lebih kecil dan informatif.</p>
+        <div class="highlight earth">
+          Metode filter menilai relevansi fitur berdasarkan sifat statistik intrinsiknya tanpa menggunakan model ML tertentu → lebih efisien secara komputasi untuk analisis teks skala besar.
+        </div>
+        <div class="highlight">
+          <strong>Teknik umum:</strong> TF-IDF (Term Frequency-Inverse Document Frequency), Document Frequency thresholding, Mutual Information, Chi-square test untuk fitur teks.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE FEATURE IMPORTANCE VIZ -->
+  <div class="card">
+    <div class="card-title">🎮 Demo: Peringkat Fitur Berdasarkan Korelasi</div>
+    <p style="margin-bottom:14px;">Geser slider untuk mengatur korelasi setiap fitur dengan target (Y), lalu lihat mana yang terpilih:</p>
+    <div id="featureSliders" class="grid-2"></div>
+    <div style="margin-top:16px; background:var(--cream); border-radius:10px; padding:16px; border:1px solid var(--earth-pale);">
+      <div style="font-family:'DM Mono',monospace; font-size:12px; color:var(--stone); margin-bottom:8px; letter-spacing:1px;">PERINGKAT FITUR (|korelasi| dengan target)</div>
+      <div id="featureRanking"></div>
+      <div id="selectedFeatures" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 Latihan Soal — K6</div>
+    <div class="quiz-container" id="quizK6"></div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="btn btn-sage" onclick="checkQuizSection('quizK6')">✅ Cek Jawaban</button>
+      <button class="btn btn-outline" onclick="resetQuizSection('quizK6')">🔄 Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 6: KUIS ESSAY UTS -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content" id="tab6">
+  <h2 class="section-title">✏️ Kuis Essay — Simulasi UTS</h2>
+  <p class="section-subtitle">Latihan soal essay bergaya UTS close book. Tulis jawaban kamu, lalu reveal kunci jawaban lengkapnya!</p>
+
+  <div class="quiz-container" id="quizEssay"></div>
+  
+  <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
+    <button class="btn btn-earth" onclick="revealAllEssay()">👁️ Tampilkan Semua Kunci</button>
+    <button class="btn btn-outline" onclick="resetEssay()">🔄 Reset Semua</button>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────────────────────── -->
+<!-- TAB 7: FLASHCARD -->
+<!-- ────────────────────────────────────────────────────────── -->
+<div class="content" id="tab7">
+  <h2 class="section-title">⚡ Flashcard — Hafalin Cepat!</h2>
+  <p class="section-subtitle">Klik kartu untuk balik dan lihat jawaban. Cocok untuk review kilat menjelang ujian!</p>
+
+  <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+    <button class="btn btn-sage" onclick="prevCard()">← Sebelumnya</button>
+    <button class="btn btn-earth" onclick="nextCard()">Selanjutnya →</button>
+    <span id="cardCounter" style="font-family:'DM Mono',monospace; font-size:13px; color:var(--stone); display:flex; align-items:center; padding: 0 8px;"></span>
+    <button class="btn btn-outline" onclick="shuffleCards()">🔀 Acak</button>
+  </div>
+
+  <div class="flashcard-wrap">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="fc-front" id="fcFront"></div>
+      <div class="fc-back" id="fcBack"></div>
+    </div>
+  </div>
+  <p style="text-align:center; color:var(--stone); font-size:13px; margin-top:12px;">👆 Klik kartu untuk balik</p>
+
+  <hr class="divider">
+  <h3 style="font-family:'Playfair Display',serif; color:var(--earth); margin-bottom:16px;">📋 Semua Kartu</h3>
+  <div id="allCards" class="grid-2"></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<script>
+// ── QUIZ DATA ──────────────────────────────────────────────────
+const quizData = {
+  quizK1: [
+    {
+      type: 'choice',
+      q: 'Siapa tokoh yang pertama kali mendorong reformasi statistika dari "deskripsi dan inferensi" menuju "akuisisi data dan prediksi" pada tahun 1962?',
+      options: ['David Donoho', 'John W. Tukey', 'William Cleveland', 'Jeff Wu'],
+      answer: 1,
+      explain: 'John W. Tukey dari Bell Laboratories (1962) menyatakan bahwa statistika seharusnya berfokus pada analisis data dan didefinisikan berdasarkan masalah, bukan alat. Tulisannya menjadi cikal bakal Data Science.'
+    },
+    {
+      type: 'choice',
+      q: 'Menurut Wikipedia, Data Science adalah bidang interdisipliner yang menggunakan metode ilmiah untuk mengekstrak pengetahuan dari data. Kata kunci mana yang paling tepat menggambarkan sifat Data Science?',
+      options: ['Monodisipliner', 'Interdisipliner', 'Antardepartemen', 'Multisektoral'],
+      answer: 1,
+      explain: 'Data Science bersifat interdisipliner karena mensintesis dan membangun di atas statistika, informatika, komputasi, komunikasi, manajemen, dan sosiologi.'
+    },
+    {
+      type: 'choice',
+      q: 'Pada Data Science Life Cycle, tahap "Scrubbing Data" bertujuan untuk…',
+      options: ['Mengumpulkan data dari berbagai sumber', 'Membersihkan data duplikat dan tidak relevan', 'Membangun model prediksi', 'Memvisualisasikan hasil analisis'],
+      answer: 1,
+      explain: 'Scrubbing Data adalah tahap pembersihan: semua data duplikat dan tidak relevan dihapus. Penting karena data dari berbagai sumber sering mengandung informasi sekunder yang perlu dihilangkan.'
+    },
+    {
+      type: 'choice',
+      q: '6 Bidang Kajian Statistika dan Sains Data mencakup hal berikut, KECUALI…',
+      options: ['Pengumpulan dan Akuisisi Data', 'Manajemen dan Penyiapan Data', 'Pengembangan Aplikasi Mobile', 'Visualisasi Data dan Komunikasi'],
+      answer: 2,
+      explain: '6 bidang kajian: (1) Pengumpulan & Akuisisi Data, (2) Manajemen & Penyiapan Data, (3) Eksplorasi Data, (4) Pemodelan Inferensi & Prediksi, (5) Visualisasi & Komunikasi, (6) Kontekstualisasi Analitika. Pengembangan Aplikasi Mobile bukan bagian dari 6 bidang tersebut.'
+    },
+    {
+      type: 'choice',
+      q: 'Paper "50 Years of Data Science" ditulis oleh…',
+      options: ['John W. Tukey', 'Sinan Ozdemir', 'David Donoho', 'William S. Cleveland'],
+      answer: 2,
+      explain: 'David Donoho (2017) menulis "50 Years of Data Science" yang diterbitkan di Journal of Computational and Graphical Statistics. Ia mempertegas istilah Data Science yang diperkenalkan Cleveland (2001).'
+    }
+  ],
+  quizK2: [
+    {
+      type: 'choice',
+      q: 'Web scraper adalah program yang secara otomatis mengekstrak data dari halaman web. Output umum dari web scraper adalah…',
+      options: ['File PDF', 'File CSV atau Excel', 'File DOCX', 'File MP4'],
+      answer: 1,
+      explain: 'Web scraper mengekstrak semua data yang dikumpulkan ke dalam format yang lebih mudah dipahami pengguna, seperti format CSV atau Excel.'
+    },
+    {
+      type: 'choice',
+      q: 'File "robots.txt" pada sebuah website berfungsi untuk…',
+      options: ['Menyimpan password website', 'Memberi instruksi kepada crawler tentang halaman yang boleh/tidak boleh diakses', 'Mengenkripsi data pengguna', 'Mempercepat loading halaman'],
+      answer: 1,
+      explain: 'robots.txt adalah file yang digunakan website untuk memberi instruksi kepada crawler. Ini adalah pedoman etika — crawler profesional selalu mematuhinya meski bukan aturan yang mengikat secara hukum.'
+    },
+    {
+      type: 'choice',
+      q: 'API dianalogikan seperti "menu di restoran". Dalam analogi ini, "memesan makanan" setara dengan…',
+      options: ['Membangun server API', 'Mengirim request ke API', 'Menerima response dari API', 'Membayar biaya langganan API'],
+      answer: 1,
+      explain: 'API: menu = daftar endpoint yang tersedia, memilih dan memesan = mengirim request, menerima makanan = menerima response data.'
+    },
+    {
+      type: 'choice',
+      q: 'Kapan web scraping lebih tepat digunakan dibanding API?',
+      options: ['Ketika website secara resmi menyediakan data melalui endpoint terstruktur', 'Ketika website tidak menyediakan API tapi data tetap tampil di halaman web', 'Ketika data bersifat sangat sensitif dan terenkripsi', 'Ketika kita ingin data real-time dengan latensi sangat rendah'],
+      answer: 1,
+      explain: 'Web scraping digunakan ketika situs web tidak menyediakan akses data secara langsung (tidak ada API), sehingga kita mengambil data tersebut secara etis dan bertanggung jawab dari halaman yang tampil.'
+    },
+    {
+      type: 'choice',
+      q: 'Manakah yang BUKAN merupakan teknik web scraping?',
+      options: ['Parsing HTML', 'Menggunakan XPath', 'Menggunakan SQL JOIN', 'Menganalisa DOM'],
+      answer: 2,
+      explain: '6 teknik web scraping: (1) manual copy-paste, (2) Regular Expression, (3) Parsing HTML, (4) Menganalisa DOM, (5) XPath, (6) Google Sheet. SQL JOIN adalah teknik query database, bukan web scraping.'
+    }
+  ],
+  quizK3: [
+    {
+      type: 'choice',
+      q: 'Data hasil web scraping menghasilkan string "93.142 km,Automatic,Tangerang Selatan". Untuk mengekstrak angka "93.142" saja, pola RegEx yang tepat adalah…',
+      options: ['[A-Za-z]+', '[0-9.]+', '[^,]+', '[\\s]+'],
+      answer: 1,
+      explain: 'Pola [0-9.]+ akan mencocokkan satu atau lebih digit angka (0-9) atau titik (.), sehingga bisa mengekstrak "93.142" dari string tersebut.'
+    },
+    {
+      type: 'choice',
+      q: 'Fungsi R yang digunakan untuk mengubah tipe data dari karakter ke numerik adalah…',
+      options: ['as.factor()', 'as.character()', 'as.numeric()', 'str()'],
+      answer: 2,
+      explain: 'as.numeric() mengubah data ke tipe numerik. Ini penting setelah ekstraksi angka dari string, agar data bisa dianalisis secara matematis.'
+    },
+    {
+      type: 'choice',
+      q: 'Tokenization dalam pemrosesan teks berarti…',
+      options: ['Mengenkripsi teks menjadi token keamanan', 'Memecah teks menjadi unit-unit lebih kecil (kata atau kalimat)', 'Menerjemahkan teks ke bahasa lain', 'Mengklasifikasikan teks ke dalam kategori'],
+      answer: 1,
+      explain: 'Tokenization adalah proses memecah teks menjadi unit lebih kecil yang disebut token. Ada dua jenis: Sentence Tokenization (memecah menjadi kalimat) dan Word Tokenization (memecah menjadi kata).'
+    },
+    {
+      type: 'choice',
+      q: 'Cara menangani missing values yang paling tepat jika jumlah missing sangat sedikit (< 5%) adalah…',
+      options: ['Menggunakan imputasi model kompleks', 'Menghapus baris dengan missing value (na.omit())', 'Mengisi dengan nilai acak', 'Membiarkan saja karena tidak berpengaruh'],
+      answer: 1,
+      explain: 'Jika jumlah missing values sedikit (< 5%), cara paling sederhana dan aman adalah menghapus baris yang mengandung missing value menggunakan na.omit(). Untuk missing yang banyak, perlu imputasi.'
+    },
+    {
+      type: 'choice',
+      q: 'Fungsi str() di R digunakan untuk…',
+      options: ['Menghitung panjang string', 'Melihat struktur data frame: jumlah obs, variabel, tipe data', 'Mengganti karakter dalam string', 'Mengurutkan data'],
+      answer: 1,
+      explain: 'str(data) menampilkan struktur kompak dari objek R: jumlah observasi, jumlah variabel, nama dan tipe setiap variabel, serta beberapa nilai pertama.'
+    }
+  ],
+  quizK4: [
+    {
+      type: 'choice',
+      q: 'Visualisasi data yang paling tepat untuk menampilkan distribusi frekuensi variabel numerik kontinu adalah…',
+      options: ['Pie chart', 'Bar chart', 'Histogram', 'Scatter plot'],
+      answer: 2,
+      explain: 'Histogram menampilkan distribusi frekuensi variabel numerik kontinu. Sumbu X menunjukkan nilai/interval, sumbu Y menunjukkan frekuensi. Cocok untuk melihat bentuk distribusi data.'
+    },
+    {
+      type: 'choice',
+      q: 'Grafik mana yang paling tepat digunakan untuk membandingkan nilai antar kategori?',
+      options: ['Line chart', 'Bar chart / Lollipop chart', 'Density plot', 'Contour plot'],
+      answer: 1,
+      explain: 'Bar chart dan Lollipop chart adalah visualisasi klasik untuk membandingkan besaran antar kategori. Panjang/tinggi bar merepresentasikan nilai numerik dari setiap kategori.'
+    },
+    {
+      type: 'choice',
+      q: 'Scatter plot paling berguna untuk…',
+      options: ['Menampilkan proporsi dari keseluruhan', 'Melihat hubungan dua variabel numerik dan mendeteksi outlier', 'Menampilkan tren data dari waktu ke waktu', 'Membandingkan distribusi antar grup'],
+      answer: 1,
+      explain: 'Scatter plot menampilkan sebaran titik data dua variabel numerik. Membantu melihat pola tren, korelasi, klaster, dan outlier yang tidak terlihat dari statistik ringkas saja.'
+    },
+    {
+      type: 'choice',
+      q: 'Apa yang dimaksud dengan "skala mendistorsi informasi" dalam visualisasi?',
+      options: ['Warna grafik yang tidak konsisten', 'Skala sumbu yang salah dapat membuat perbedaan kecil tampak dramatis atau sebaliknya', 'Ukuran font label yang terlalu kecil', 'Penggunaan terlalu banyak warna berbeda'],
+      answer: 1,
+      explain: 'Contoh: jika sumbu Y tidak dimulai dari 0, perbedaan kecil antar kelompok bisa tampak sangat besar dan menyesatkan pembaca. Skala yang salah berpotensi mendistorsi informasi dan menipu audiens.'
+    },
+    {
+      type: 'choice',
+      q: 'Visualisasi mana yang paling tepat untuk menampilkan data time series (tren dari waktu ke waktu)?',
+      options: ['Pie chart', 'Bar chart horizontal', 'Line chart', 'Treemap'],
+      answer: 2,
+      explain: 'Line chart adalah pilihan utama untuk data time series. Garis yang menghubungkan titik-titik data secara visual menekankan kesinambungan dan perubahan nilai dari waktu ke waktu.'
+    }
+  ],
+  quizK5: [
+    {
+      type: 'choice',
+      q: 'Koefisien korelasi Pearson (r) bernilai -0.85. Apa interpretasinya?',
+      options: ['Korelasi positif kuat', 'Korelasi negatif lemah', 'Korelasi negatif kuat', 'Tidak ada korelasi'],
+      answer: 2,
+      explain: 'Nilai r = -0.85 menunjukkan korelasi negatif kuat. Artinya: jika X naik, Y cenderung turun secara signifikan (dan sebaliknya). Nilai |r| = 0.85 berada di rentang 0.7-1.0 = korelasi kuat.'
+    },
+    {
+      type: 'choice',
+      q: 'Point Biserial Correlation digunakan ketika…',
+      options: ['Kedua variabel bersifat kategorik', 'X biner (0/1) dan Y kontinu', 'Kedua variabel bersifat biner', 'Kedua variabel bersifat ordinal'],
+      answer: 1,
+      explain: 'Point Biserial Correlation (r_pb) digunakan ketika X adalah peubah biner (misalnya 0=Male, 1=Female) dan Y adalah peubah numerik kontinu (misalnya nilai ujian). Rumusnya sama dengan Pearson.'
+    },
+    {
+      type: 'choice',
+      q: 'Jika kita ingin melihat hubungan antara variabel "Jenis Kelamin" (L/P) dan "Kepuasan Pelanggan" (Puas/Tidak Puas), ukuran yang tepat adalah…',
+      options: ['Korelasi Pearson', 'Point Biserial Correlation', 'Koefisien Phi (φ)', 'Spearman Correlation'],
+      answer: 2,
+      explain: 'Koefisien Phi (φ) digunakan ketika kedua variabel bersifat biner (dua kategori). Jenis Kelamin (L/P = 0/1) dan Kepuasan (Puas/Tidak = 0/1) keduanya biner → Phi coefficient.'
+    },
+    {
+      type: 'choice',
+      q: 'Untuk variabel ordinal (misalnya peringkat kepuasan: 1=Sangat Tidak Puas, 5=Sangat Puas), ukuran korelasi yang lebih tepat dibanding Pearson adalah…',
+      options: ['Koefisien Phi', 'Korelasi Spearman', 'Korelasi Point Biserial', 'Koefisien determinasi R²'],
+      answer: 1,
+      explain: 'Spearman rank-order correlation (ρ) digunakan untuk variabel ordinal. Tidak mengasumsikan distribusi normal dan lebih robust terhadap outlier. Kendall tau (τ) juga bisa digunakan.'
+    },
+    {
+      type: 'choice',
+      q: 'Manakah pernyataan yang BENAR tentang scatter plot untuk analisis hubungan numerik vs numerik?',
+      options: ['Tidak dapat mendeteksi outlier', 'Membantu menampilkan sebaran titik data sehingga tren, klaster, dan outlier terlihat jelas', 'Hanya digunakan untuk data kategorik', 'Tidak bisa menambahkan trend line'],
+      answer: 1,
+      explain: 'Scatter plot sangat berguna untuk: melihat pola tren (positif/negatif/tidak ada), mendeteksi klaster, dan mengidentifikasi outlier. Trend line bisa ditambahkan untuk memperlihatkan arah hubungan.'
+    }
+  ],
+  quizK6: [
+    {
+      type: 'choice',
+      q: 'Apa yang dimaksud dengan overfitting dalam konteks seleksi peubah?',
+      options: ['Model terlalu sederhana sehingga tidak bisa menangkap pola data', 'Model terlalu kompleks (terlalu banyak peubah) sehingga "menghafal" data latih dan gagal generalisasi', 'Model memiliki akurasi terlalu tinggi di semua kondisi', 'Model tidak bisa diinterpretasikan'],
+      answer: 1,
+      explain: 'Overfitting terjadi ketika model terlalu kompleks (terlalu banyak peubah) sehingga ia "menghafal" pola noise dalam data latih, bukan pola umum. Akibatnya, performa di data baru (data uji) sangat buruk.'
+    },
+    {
+      type: 'choice',
+      q: 'Metode filtering dalam seleksi peubah bekerja dengan cara…',
+      options: ['Mencoba semua kombinasi peubah dan memilih yang terbaik', 'Menilai relevansi fitur berdasarkan sifat statistik intrinsiknya tanpa menggunakan model ML', 'Menggunakan model ML untuk menentukan pentingnya setiap fitur', 'Mengurangi dimensi dengan transformasi linear'],
+      answer: 1,
+      explain: 'Metode filter menilai setiap fitur secara independen berdasarkan statistiknya (korelasi, chi-square, ANOVA) tanpa melibatkan model ML. Ini membuatnya efisien secara komputasi dan bisa dijalankan sebelum pelatihan model.'
+    },
+    {
+      type: 'choice',
+      q: 'Uji Chi-square dalam seleksi peubah digunakan untuk mengukur hubungan antara…',
+      options: ['Dua variabel numerik kontinu', 'Dua variabel kategorik (biner/multikelas)', 'Variabel numerik dengan variabel kategorik', 'Variabel ordinal dengan variabel interval'],
+      answer: 1,
+      explain: 'Uji Chi-square digunakan untuk menentukan ada/tidaknya hubungan antara dua fitur kategorik. Bekerja dengan membandingkan frekuensi yang diamati vs diharapkan.'
+    },
+    {
+      type: 'choice',
+      q: 'Dalam konteks OLS (Ordinary Least Squares), masalah apa yang terjadi ketika p >> n?',
+      options: ['Model menjadi lebih akurat', 'OLS tidak lagi bersifat tak bias terbaik, bahkan bisa gagal total', 'Komputasi menjadi lebih cepat', 'Interpretasi model menjadi lebih mudah'],
+      answer: 1,
+      explain: 'Ketika p (jumlah peubah) jauh lebih besar dari n (jumlah observasi), OLS kehilangan sifat BLUE (Best Linear Unbiased Estimator)-nya. Bahkan OLS tidak dapat digunakan sama sekali (matriks tidak invertible) → seleksi peubah sangat diperlukan!'
+    },
+    {
+      type: 'choice',
+      q: 'Manfaat utama seleksi peubah untuk "interpretabilitas model" adalah…',
+      options: ['Model dengan banyak peubah lebih mudah dipahami', 'Model dengan 5-10 peubah penting lebih mudah dijelaskan dibanding model dengan 200 peubah', 'Mengurangi waktu scraping data', 'Meningkatkan ukuran dataset'],
+      answer: 1,
+      explain: 'Model dengan sedikit peubah yang relevan jauh lebih mudah diinterpretasikan: kita bisa menjelaskan apa yang mempengaruhi Y dan seberapa besar pengaruhnya. Model dengan ratusan peubah sangat sulit dijelaskan ke non-teknis.'
+    }
+  ]
+};
+
+// ── ESSAY QUESTIONS ──────────────────────────────────────────
+const essayQuestions = [
+  {
+    chapter: 'K1',
+    q: 'Jelaskan perbedaan antara Statistika dan Sains Data (Data Science). Apa yang membuat keduanya berbeda namun saling melengkapi?',
+    key: `<strong>Statistika</strong> adalah ilmu yang mempelajari teknik pengumpulan data, analisis, dan penarikan kesimpulan berdasarkan sampel untuk mencerminkan populasi. Fokusnya pada inferensi dan deskripsi statistik.<br><br>
+    <strong>Sains Data (Data Science)</strong> adalah bidang interdisipliner yang menggabungkan statistika, komputasi, komunikasi, dan domain knowledge untuk mengekstrak wawasan dari data — baik terstruktur maupun tidak terstruktur — dan menggunakannya untuk prediksi dan keputusan.<br><br>
+    <strong>Perbedaan utama:</strong><br>
+    • Statistika lebih fokus pada inferensi & pengujian hipotesis; Sains Data lebih luas mencakup akuisisi, manajemen, pemodelan, dan komunikasi data.<br>
+    • Sains Data sangat menekankan komputasi dan otomatisasi; Statistika tradisional lebih menekankan teori matematis.<br>
+    • Sains Data mengolah data tidak terstruktur (teks, gambar, dll); Statistika klasik umumnya berbasis data terstruktur.<br><br>
+    <strong>Saling melengkapi:</strong> Sains Data membutuhkan fondasi statistika (korelasi, distribusi, pengujian hipotesis) untuk analisis yang valid; Statistika mendapat kekuatan baru dari komputasi dan skala data besar Sains Data.`
+  },
+  {
+    chapter: 'K1',
+    q: 'Sebutkan dan jelaskan 5 tahap dalam Data Science Life Cycle! Mengapa setiap tahap penting?',
+    key: `<strong>1. Data Extraction (Ekstraksi Data)</strong> — Mengumpulkan data dari berbagai sumber (web, database, sensor). Penting karena tanpa data tidak ada analisis.<br><br>
+    <strong>2. Scrubbing Data (Pembersihan Data)</strong> — Menghapus data duplikat, tidak relevan, atau bermasalah. Penting: "Garbage In, Garbage Out" — data kotor menghasilkan analisis yang salah.<br><br>
+    <strong>3. Data Exploration (Eksplorasi Data)</strong> — Menjelajahi pola, distribusi, outlier melalui visualisasi dan statistik deskriptif. Penting untuk memahami karakteristik data sebelum pemodelan.<br><br>
+    <strong>4. Model Building (Pembangunan Model)</strong> — Memilih dan melatih model statistik/ML yang sesuai. Penting karena model yang salah akan menghasilkan prediksi/kesimpulan yang tidak valid.<br><br>
+    <strong>5. Data Interpretation (Interpretasi)</strong> — Mengembangkan argumen ilmiah dan menerjemahkan temuan menjadi wawasan yang dapat ditindaklanjuti. Penting agar hasil analisis bermanfaat bagi pengambil keputusan.`
+  },
+  {
+    chapter: 'K2',
+    q: 'Jelaskan perbedaan antara Web Scraping dan API! Kapan sebaiknya masing-masing digunakan?',
+    key: `<strong>Web Scraping</strong> adalah proses mengambil data langsung dari tampilan halaman web (HTML), biasanya ketika website tidak menyediakan cara resmi untuk mengakses datanya.<br><br>
+    <strong>API (Application Programming Interface)</strong> adalah antarmuka resmi yang disediakan oleh website/layanan untuk berbagi data secara terstruktur. Data dikembalikan dalam format JSON/XML.<br><br>
+    <strong>Gunakan API ketika:</strong> Website menyediakan API resmi, data perlu real-time, keamanan dan stabilitas penting, ingin data dalam format terstruktur.<br><br>
+    <strong>Gunakan Web Scraping ketika:</strong> Website tidak menyediakan API, data tersedia di halaman web publik, jumlah request tidak terlalu besar, data tidak sensitif.<br><br>
+    <strong>Etika & Legalitas:</strong> Selalu cek robots.txt dan Terms of Service sebelum scraping. Jangan membebani server dengan request berlebihan. API lebih aman secara hukum karena resmi disediakan.`
+  },
+  {
+    chapter: 'K2',
+    q: 'Apa itu robots.txt dan mengapa penting dalam konteks web scraping? Jelaskan konsep etika dan legalitas dalam web scraping!',
+    key: `<strong>robots.txt</strong> adalah file teks yang ditempatkan di root direktori website untuk memberi instruksi kepada web crawler/bot tentang halaman mana yang boleh dan tidak boleh diakses. Contoh: "Disallow: /private/" berarti crawler tidak boleh mengakses direktori /private.<br><br>
+    <strong>Pentingnya:</strong> robots.txt adalah standar de facto pedoman etika scraping. Crawler profesional selalu mematuhinya meski bukan aturan yang mengikat secara hukum.<br><br>
+    <strong>Etika Web Scraping:</strong><br>
+    • Jangan merusak server atau membebani bandwidth (rate limiting)<br>
+    • Hargai privasi dan hak cipta konten<br>
+    • Identifikasi diri sebagai bot (User-Agent yang jelas)<br><br>
+    <strong>Legalitas:</strong><br>
+    • Ikuti Terms of Service (ToS) website<br>
+    • Hindari scraping data personal/sensitif (melanggar GDPR/UU PDP Indonesia)<br>
+    • Beberapa yurisdiksi melarang scraping data tertentu meski data tampil publik`
+  },
+  {
+    chapter: 'K3',
+    q: 'Apa itu Regular Expression (RegEx) dan bagaimana penggunaannya dalam manajemen data? Berikan contoh konkret!',
+    key: `<strong>Regular Expression (RegEx)</strong> adalah pola pencocokan teks yang digunakan untuk mencari, mengekstrak, mengganti, atau memvalidasi string berdasarkan aturan pola tertentu.<br><br>
+    <strong>Kegunaan dalam manajemen data:</strong><br>
+    • Mengekstrak angka dari string campuran (misalnya "93.142 km" → 93.142)<br>
+    • Memisahkan satu kolom menjadi beberapa kolom<br>
+    • Membersihkan karakter tidak diinginkan<br>
+    • Memvalidasi format (email, nomor telepon, dll)<br><br>
+    <strong>Contoh konkret:</strong><br>
+    Data: "Rp19.499.000" (harga HP hasil scraping)<br>
+    1. str_remove_all(harga, "[.]") → "Rp19499000"<br>
+    2. str_extract_all(h1, "[0-9]+") → "19499000"<br>
+    3. as.numeric(h2) → 19499000 (numerik)<br><br>
+    <strong>Pola dasar RegEx:</strong> [0-9]+ (angka), [A-Za-z]+ (huruf), [^...] (negasi), \\d (digit), \\w (word), \\s (spasi)`
+  },
+  {
+    chapter: 'K4',
+    q: 'Jelaskan peranan visualisasi data dalam proses analisis data! Bedakan peranannya sebelum dan sesudah analisis!',
+    key: `<strong>Visualisasi data</strong> adalah penyajian informasi dalam bentuk gambar/grafik dari data melalui proses analitika. "A picture is worth a thousand words… if you know how to read it" (Alberto Cairo).<br><br>
+    <strong>Selama proses analisis data (exploratory):</strong><br>
+    • Mengeksplorasi distribusi variabel<br>
+    • Mendeteksi outlier dan anomali<br>
+    • Melihat pola dan tren tersembunyi<br>
+    • Memahami hubungan antar variabel sebelum pemodelan<br>
+    • Mengidentifikasi missing values<br><br>
+    <strong>Setelah proses analisis (explanatory):</strong><br>
+    • Meringkas informasi data besar agar mudah dipahami<br>
+    • Memudahkan menyampaikan informasi ke audiens non-teknis<br>
+    • Membantu pembuat keputusan memahami situasi terkini<br>
+    • Mengarahkan audiens fokus pada hal yang penting<br>
+    • Menyibak informasi yang tidak terlihat sebelumnya<br>
+    • Memudahkan penulisan narasi dan laporan`
+  },
+  {
+    chapter: 'K4',
+    q: 'Sebutkan minimal 4 jenis grafik yang berbeda, jelaskan kegunaan masing-masing, dan kapan sebaiknya digunakan!',
+    key: `<strong>1. Bar Chart</strong> — Membandingkan besaran antar kategori. Digunakan ketika ingin menampilkan ranking atau perbandingan nilai (misalnya penjualan per produk). Cocok untuk data nominal/ordinal.<br><br>
+    <strong>2. Histogram</strong> — Menampilkan distribusi frekuensi variabel numerik kontinu. Digunakan untuk melihat bentuk distribusi (normal, skewed, bimodal). Berbeda dari bar chart: tidak ada jarak antar bar.<br><br>
+    <strong>3. Scatter Plot</strong> — Menampilkan hubungan dua variabel numerik. Digunakan untuk melihat korelasi, klaster, dan outlier. Bisa ditambahkan trend line untuk memperjelas pola.<br><br>
+    <strong>4. Pie Chart / Donut Chart</strong> — Menampilkan proporsi dari keseluruhan (total = 100%). Digunakan untuk komposisi. Hindari jika kategori > 6 karena sulit dibaca.<br><br>
+    <strong>5. Line Chart</strong> — Menampilkan tren dari waktu ke waktu (time series). Garis menghubungkan titik untuk menekankan kesinambungan perubahan.<br><br>
+    <strong>6. Boxplot</strong> — Menampilkan distribusi data (Q1, median, Q3, whisker, outlier). Bagus untuk membandingkan distribusi antar kelompok.`
+  },
+  {
+    chapter: 'K5',
+    q: 'Jelaskan konsep korelasi Pearson! Apa batasannya dan kapan harus menggunakan alternatif seperti Spearman?',
+    key: `<strong>Korelasi Pearson (r)</strong> mengukur kekuatan dan arah hubungan linear antara dua variabel numerik kontinu.<br><br>
+    <strong>Rumus:</strong> r = Cov(XY) / (Sx × Sy)<br><br>
+    <strong>Interpretasi nilai r:</strong><br>
+    • r = +1: korelasi positif sempurna<br>
+    • r = -1: korelasi negatif sempurna<br>
+    • r = 0: tidak ada korelasi linear<br>
+    • |r| > 0.7: korelasi kuat; 0.3-0.7: sedang; < 0.3: lemah<br><br>
+    <strong>Batasan Pearson:</strong><br>
+    • Hanya mengukur hubungan LINEAR — tidak bisa mendeteksi hubungan non-linear<br>
+    • Sensitif terhadap outlier<br>
+    • Mengasumsikan data berdistribusi normal<br>
+    • Hanya untuk data kontinu, bukan ordinal/kategorik<br><br>
+    <strong>Gunakan Spearman ketika:</strong><br>
+    • Data berskala ordinal (peringkat)<br>
+    • Distribusi data tidak normal<br>
+    • Ada outlier ekstrem<br>
+    • Hubungan monoton tapi tidak linear<br><br>
+    Spearman bekerja dengan meranking data terlebih dahulu, sehingga lebih robust terhadap outlier.`
+  },
+  {
+    chapter: 'K5',
+    q: 'Jelaskan 4 jenis hubungan antar peubah dan ukuran statistik yang tepat untuk mengukur masing-masingnya!',
+    key: `<strong>1. Numeric vs Numeric</strong><br>
+    Contoh: Tinggi badan vs Berat badan<br>
+    Ukuran: Korelasi Pearson (r) — mengukur kekuatan & arah hubungan linear<br>
+    Visualisasi: Scatter plot, Hexbin plot, Contour plot<br><br>
+    <strong>2. Numeric vs Categoric (Biner)</strong><br>
+    Contoh: Nilai ujian (Y kontinu) vs Jenis kelamin (X biner 0/1)<br>
+    Ukuran: Point Biserial Correlation (r_pb) — turunan khusus dari Pearson<br>
+    Visualisasi: Boxplot, Violin plot per grup<br><br>
+    <strong>3. Categoric vs Categoric (Biner)</strong><br>
+    Contoh: Jenis kelamin (L/P) vs Kepemilikan properti (Ya/Tidak)<br>
+    Ukuran: Koefisien Phi (φ) — turunan dari Pearson untuk dua variabel biner<br>
+    Visualisasi: Mosaic plot, Grouped bar chart<br><br>
+    <strong>4. Variabel Ordinal</strong><br>
+    Contoh: Peringkat kepuasan (1-5) vs Peringkat kualitas (1-5)<br>
+    Ukuran: Spearman rank-order correlation (ρ) atau Kendall tau (τ)<br>
+    Visualisasi: Scatter plot dari peringkat`
+  },
+  {
+    chapter: 'K6',
+    q: 'Mengapa seleksi peubah (variable selection) penting dalam pemodelan statistik? Jelaskan minimal 4 manfaatnya!',
+    key: `Seleksi peubah adalah proses memilih subset variabel yang paling relevan dan informatif dari seluruh variabel yang tersedia untuk membangun model yang baik.<br><br>
+    <strong>4 Manfaat Utama:</strong><br><br>
+    <strong>1. Mengurangi Overfitting</strong><br>
+    Terlalu banyak peubah → model "menghafal" pola noise dalam data latih → performanya buruk pada data baru. Seleksi peubah memaksa model fokus pada pola umum yang sesungguhnya.<br><br>
+    <strong>2. Meningkatkan Akurasi & Stabilitas Model</strong><br>
+    Dengan hanya menggunakan fitur yang benar-benar penting, model dapat fokus pada sinyal yang bermakna dan menghasilkan prediksi yang lebih stabil dan dapat diandalkan.<br><br>
+    <strong>3. Meningkatkan Interpretabilitas</strong><br>
+    Model dengan 5-10 peubah penting jauh lebih mudah dijelaskan kepada non-teknis dibanding model dengan 200 peubah. Kita bisa dengan jelas menyebutkan "variabel X yang paling berpengaruh adalah..."<br><br>
+    <strong>4. Mengurangi Dimensi & Mempercepat Komputasi</strong><br>
+    Lebih sedikit peubah = ukuran matriks lebih kecil = komputasi lebih cepat, sangat penting untuk dataset skala besar.<br><br>
+    <strong>5. (Bonus) Mengurangi Biaya Pengumpulan Data</strong><br>
+    Jika diketahui hanya 10 variabel yang penting dari 50, kita bisa menghemat biaya pengumpulan 40 variabel sisanya.`
+  },
+  {
+    chapter: 'K6',
+    q: 'Jelaskan metode filtering dalam seleksi peubah! Apa itu uji Chi-square dan bagaimana ia digunakan untuk seleksi fitur kategorik?',
+    key: `<strong>Metode Filtering</strong> adalah pendekatan seleksi peubah yang menilai relevansi setiap fitur berdasarkan sifat statistiknya sendiri, <strong>tanpa melibatkan model ML tertentu</strong>. Fitur diberi skor, diranking, dan yang tidak relevan dihapus.<br><br>
+    <strong>Alur metode filter:</strong><br>
+    1. Hitung skor signifikansi setiap fitur terhadap target<br>
+    2. Beri peringkat fitur berdasarkan skor<br>
+    3. Pilih: (a) k fitur teratas, atau (b) fitur dengan skor > threshold<br><br>
+    <strong>Keunggulan:</strong> Efisien secara komputasi, bisa dijalankan sebelum pelatihan model, tidak tergantung pada algoritma ML tertentu.<br><br>
+    <strong>Uji Chi-square (χ²) untuk Fitur Kategorik:</strong><br>
+    • Tujuan: menentukan ada/tidaknya hubungan signifikan antara dua fitur kategorik<br>
+    • H₀: tidak ada hubungan antara kedua variabel<br>
+    • H₁: ada hubungan yang signifikan<br>
+    • Cara kerja: membandingkan frekuensi yang <em>diamati</em> vs frekuensi yang <em>diharapkan</em> jika tidak ada hubungan<br>
+    • Jika p-value kecil (< 0.05) → H₀ ditolak → ada hubungan → fitur penting<br>
+    • Kriteria seleksi: pilih fitur dengan p-value terkecil / p-value < 0.05 / pilih k fitur teratas`
+  }
+];
+
+// ── FLASHCARD DATA ──────────────────────────────────────────
+const flashcards = [
+  { front: 'Apa definisi Data Science menurut Wikipedia?', back: 'Bidang interdisipliner yang menggunakan metode ilmiah, proses, algoritma, dan sistem untuk mengekstrak pengetahuan dari data terstruktur dan tidak terstruktur, serta mengaplikasikan pengetahuan tersebut ke berbagai domain.' },
+  { front: 'Siapa John W. Tukey dan kontribusinya?', back: 'Statistikawan dari Bell Laboratories (1962) yang mendorong reformasi statistika dari "deskripsi & inferensi" menuju "akuisisi data & prediksi". Cikal bakal Data Science.' },
+  { front: 'Sebutkan 5 tahap Data Science Life Cycle!', back: '1. Data Extraction → 2. Scrubbing Data → 3. Data Exploration → 4. Model Building → 5. Data Interpretation' },
+  { front: 'Apa itu Web Scraping?', back: 'Proses pengambilan data dari suatu website menggunakan program (scraper) yang mengekstrak data dari halaman web secara otomatis dan menyimpannya ke database.' },
+  { front: 'Apa beda API vs Web Scraping?', back: 'API: cara resmi website berbagi data (terstruktur, aman, rate-limited). Web Scraping: mengambil data dari tampilan HTML ketika API tidak tersedia. Gunakan API jika tersedia!' },
+  { front: 'Apa itu robots.txt?', back: 'File di root website yang memberi instruksi kepada crawler tentang halaman mana yang boleh/tidak boleh diakses. Pedoman etika scraping.' },
+  { front: 'Sebutkan 6 teknik web scraping!', back: '1. Manual copy-paste\n2. Regular Expression\n3. Parsing HTML\n4. Menganalisa DOM\n5. XPath\n6. Google Sheet (IMPORTXML)' },
+  { front: 'Apa itu Regular Expression (RegEx)?', back: 'Pola pencocokan teks untuk mencari, mengekstrak, mengganti, atau memvalidasi string. Contoh: [0-9]+ = satu atau lebih digit angka.' },
+  { front: 'Fungsi str() di R?', back: 'Menampilkan struktur kompak objek R: jumlah observasi, jumlah variabel, nama dan tipe setiap variabel, serta beberapa nilai pertama.' },
+  { front: 'Dua cara tokenization?', back: '1. Sentence Tokenization → memecah teks menjadi kalimat\n2. Word Tokenization → memecah teks menjadi kata' },
+  { front: 'Apa itu visualisasi data?', back: 'Penyajian informasi dalam bentuk gambar/grafik yang diperoleh dari data melalui proses analitika. "A picture is worth a thousand words… if you know how to read it" (Alberto Cairo, 2019).' },
+  { front: 'Kapan gunakan Histogram vs Bar Chart?', back: 'Histogram: variabel NUMERIK KONTINU (distribusi frekuensi, tidak ada jarak antar bar).\nBar Chart: membandingkan nilai antar KATEGORI diskrit.' },
+  { front: 'Apa yang dimaksud skala mendistorsi informasi?', back: 'Ketika sumbu grafik tidak proporsional (misalnya Y tidak dimulai dari 0), perbedaan kecil bisa tampak dramatis dan menyesatkan pembaca.' },
+  { front: 'Scatter plot digunakan untuk apa?', back: 'Menampilkan hubungan dua variabel numerik. Membantu melihat pola tren, korelasi, klaster, dan outlier. Bisa ditambah trend line.' },
+  { front: 'Rumus korelasi Pearson?', back: 'r = Cov(XY) / (Sx × Sy)\nNilai r ∈ [-1, +1]\n|r|>0.7: kuat; 0.3-0.7: sedang; <0.3: lemah' },
+  { front: '4 jenis hubungan antar peubah?', back: '1. Numeric vs Numeric → Korelasi Pearson\n2. Numeric vs Categoric → Point Biserial\n3. Categoric vs Categoric → Koefisien Phi (φ)\n4. Ordinal → Spearman / Kendall tau' },
+  { front: 'Point Biserial Correlation digunakan kapan?', back: 'Ketika X adalah variabel BINER (0/1) dan Y adalah variabel NUMERIK KONTINU. Rumusnya sama dengan Pearson — ini adalah special case dari Pearson.' },
+  { front: 'Koefisien Phi (φ) digunakan kapan?', back: 'Ketika KEDUA variabel bersifat BINER (0/1). Contoh: Jenis kelamin (L/P) vs Kepemilikan properti (Ya/Tidak).' },
+  { front: 'Kapan gunakan Spearman bukan Pearson?', back: 'Gunakan Spearman ketika:\n• Data ordinal (peringkat)\n• Distribusi tidak normal\n• Ada outlier ekstrem\n• Hubungan monoton tapi tidak linear' },
+  { front: 'Apa itu overfitting?', back: 'Model terlalu kompleks sehingga "menghafal" data latih termasuk noise-nya. Akibat: performa sangat baik di training tapi buruk di data baru (test set).' },
+  { front: 'Apa masalah OLS ketika p >> n?', back: 'OLS tidak lagi bersifat BLUE (Best Linear Unbiased Estimator). Bahkan OLS bisa gagal total (matriks tidak invertible). Seleksi peubah sangat diperlukan!' },
+  { front: 'Metode filtering bekerja bagaimana?', back: 'Menilai relevansi fitur berdasarkan sifat statistiknya sendiri (korelasi, chi-square, ANOVA) TANPA menggunakan model ML. Lebih efisien secara komputasi.' },
+  { front: 'Uji Chi-square untuk apa?', back: 'Menentukan ada/tidaknya hubungan signifikan antara DUA variabel KATEGORIK. H₀: tidak ada hubungan. Jika p-value < 0.05 → H₀ ditolak → ada hubungan → fitur penting.' },
+  { front: 'Sebutkan 6 manfaat seleksi peubah!', back: '1. Mengurangi overfitting\n2. Meningkatkan akurasi & stabilitas\n3. Mengurangi dimensi\n4. Mempercepat komputasi\n5. Meningkatkan interpretabilitas\n6. Mengurangi biaya pengumpulan data' },
+];
+
+// ── STATE ──────────────────────────────────────────────────────
+let currentCard = 0;
+let visitedTabs = new Set([0]);
+let cardOrder = flashcards.map((_,i)=>i);
+
+// ── TAB NAVIGATION ──────────────────────────────────────────
+function showTab(idx) {
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab'+idx).classList.add('active');
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  visitedTabs.add(idx);
+  updateProgress();
+  window.scrollTo(0,0);
+}
+
+function updateProgress() {
+  const pct = Math.round((visitedTabs.size / 8) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '%';
+}
+
+// ── ACCORDION ──────────────────────────────────────────────────
+function toggleAcc(head) {
+  const body = head.nextElementSibling;
+  const icon = head.querySelector('.acc-icon');
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    icon.textContent = '+';
+    icon.style.transform = '';
+  } else {
+    body.classList.add('open');
+    icon.textContent = '−';
+    icon.style.transform = 'rotate(0deg)';
+  }
+}
+
+// ── QUIZ RENDERING ────────────────────────────────────────────
+function renderQuiz(containerId, questions) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = questions.map((q, i) => `
+    <div class="quiz-q" id="${containerId}_q${i}">
+      <div class="q-num">Soal ${i+1} dari ${questions.length} · K${q.chapter||''}</div>
+      <div class="q-text">${q.q}</div>
+      ${q.type === 'choice' ? `
+        <div class="q-type-choice">
+          ${q.options.map((opt, j) => `
+            <label id="${containerId}_opt${i}_${j}">
+              <input type="radio" name="${containerId}_q${i}" value="${j}"> ${opt}
+            </label>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="q-type-essay">
+          <textarea placeholder="Tulis jawaban kamu di sini..."></textarea>
+        </div>
+      `}
+      <div class="q-reveal" id="${containerId}_rev${i}">
+        <strong>💡 Penjelasan:</strong><br>${q.explain || q.key}
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkQuizSection(containerId) {
+  const questions = quizData[containerId];
+  if (!questions) return;
+  let correct = 0;
+  questions.forEach((q, i) => {
+    if (q.type === 'choice') {
+      const selected = document.querySelector(`input[name="${containerId}_q${i}"]:checked`);
+      if (selected) {
+        const val = parseInt(selected.value);
+        questions[i].options.forEach((_, j) => {
+          const lbl = document.getElementById(`${containerId}_opt${i}_${j}`);
+          if (j === q.answer) lbl.classList.add('correct');
+          else if (j === val) lbl.classList.add('wrong');
+        });
+        if (val === q.answer) correct++;
+      }
+    }
+    document.getElementById(`${containerId}_rev${i}`).classList.add('show');
+  });
+}
+
+function resetQuizSection(containerId) {
+  const questions = quizData[containerId];
+  if (!questions) return;
+  questions.forEach((q, i) => {
+    if (q.type === 'choice') {
+      const radios = document.querySelectorAll(`input[name="${containerId}_q${i}"]`);
+      radios.forEach(r => r.checked = false);
+      questions[i].options.forEach((_, j) => {
+        const lbl = document.getElementById(`${containerId}_opt${i}_${j}`);
+        lbl.classList.remove('correct','wrong');
+      });
+    } else {
+      const ta = document.querySelector(`#${containerId}_q${i} textarea`);
+      if (ta) ta.value = '';
+    }
+    document.getElementById(`${containerId}_rev${i}`).classList.remove('show');
+  });
+}
+
+// ── ESSAY RENDERING ───────────────────────────────────────────
+function renderEssay() {
+  const container = document.getElementById('quizEssay');
+  container.innerHTML = essayQuestions.map((q, i) => `
+    <div class="quiz-q">
+      <div class="q-num">Soal Essay ${i+1} · Bab ${q.chapter}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-type-essay">
+        <textarea placeholder="Tulis jawaban esai kamu di sini secara lengkap..."></textarea>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-outline" style="font-size:12px; padding:6px 14px;" onclick="revealEssay(${i})">👁️ Lihat Kunci</button>
+      </div>
+      <div class="q-reveal" id="essayRev${i}">
+        <strong>📝 Kunci Jawaban Lengkap:</strong><br><br>${q.key}
+      </div>
+    </div>
+  `).join('');
+}
+
+function revealEssay(i) {
+  document.getElementById('essayRev'+i).classList.toggle('show');
+}
+
+function revealAllEssay() {
+  essayQuestions.forEach((_, i) => {
+    document.getElementById('essayRev'+i).classList.add('show');
+  });
+}
+
+function resetEssay() {
+  const tas = document.querySelectorAll('#quizEssay textarea');
+  tas.forEach(ta => ta.value = '');
+  essayQuestions.forEach((_, i) => {
+    document.getElementById('essayRev'+i).classList.remove('show');
+  });
+}
+
+// ── FLASHCARD ─────────────────────────────────────────────────
+function renderCard() {
+  const card = flashcards[cardOrder[currentCard]];
+  document.getElementById('fcFront').textContent = card.front;
+  document.getElementById('fcBack').textContent = card.back;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('cardCounter').textContent = `${currentCard+1} / ${flashcards.length}`;
+}
+
+function flipCard() {
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function nextCard() {
+  currentCard = (currentCard + 1) % flashcards.length;
+  renderCard();
+}
+
+function prevCard() {
+  currentCard = (currentCard - 1 + flashcards.length) % flashcards.length;
+  renderCard();
+}
+
+function shuffleCards() {
+  for (let i = cardOrder.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [cardOrder[i], cardOrder[j]] = [cardOrder[j], cardOrder[i]];
+  }
+  currentCard = 0;
+  renderCard();
+}
+
+function renderAllCards() {
+  const container = document.getElementById('allCards');
+  container.innerHTML = flashcards.map((c,i) => `
+    <div class="mini-card" style="cursor:pointer;" onclick="goToCard(${i})">
+      <div class="mc-title">${i+1}. ${c.front.slice(0,60)}${c.front.length>60?'…':''}</div>
+      <div style="font-size:12px; color:var(--stone); margin-top:4px;">${c.back.slice(0,80)}…</div>
+    </div>
+  `).join('');
+}
+
+function goToCard(i) {
+  currentCard = cardOrder.indexOf(i);
+  if (currentCard < 0) currentCard = i;
+  renderCard();
+  document.querySelector('.flashcard-wrap').scrollIntoView({behavior:'smooth'});
+}
+
+// ── BAR CHART DEMO ────────────────────────────────────────────
+const barLabels = ['Prod A','Prod B','Prod C','Prod D','Prod E'];
+const barColors = ['var(--sage)','var(--earth)','var(--terracotta)','var(--olive)','var(--sage-dark)'];
+
+function initBarDemo() {
+  const sliders = document.getElementById('barSliders');
+  sliders.innerHTML = barLabels.map((l,i) => `
+    <div class="slider-group" style="min-width:140px;">
+      <label>${l}: <strong id="bv${i}">50</strong></label>
+      <input type="range" min="5" max="100" value="${[50,75,40,90,60][i]}" oninput="updateBar(${i},this.value)">
+    </div>
+  `).join('');
+  drawBar();
+}
+
+function updateBar(idx, val) {
+  document.getElementById('bv'+idx).textContent = val;
+  drawBar();
+}
+
+function drawBar() {
+  const chart = document.getElementById('barChart');
+  const inputs = document.querySelectorAll('#barSliders input');
+  const vals = Array.from(inputs).map(i=>parseInt(i.value)||50);
+  const max = Math.max(...vals);
+  chart.innerHTML = vals.map((v,i) => `
+    <div class="bar-item">
+      <div class="bar-fill" style="height:${(v/max)*130}px; background:${barColors[i]};">
+        <span>${v}</span>
+      </div>
+      <div class="bar-label">${barLabels[i]}</div>
+    </div>
+  `).join('');
+}
+
+// ── SCATTER PLOT DEMO ─────────────────────────────────────────
+let scatterPoints = [];
+
+function initScatter() {
+  const canvas = document.getElementById('scatterCanvas');
+  if (!canvas) return;
+  canvas.width = canvas.offsetWidth || 600;
+  canvas.height = 280;
+  canvas.addEventListener('click', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = (1 - (e.clientY - r.top) / r.height) * 100;
+    scatterPoints.push({x, y});
+    drawScatter();
+  });
+  drawScatter();
+}
+
+function drawScatter() {
+  const canvas = document.getElementById('scatterCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#FDFAF5';
+  ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle = '#EDE5D4'; ctx.lineWidth = 1;
+  for (let i=1; i<5; i++) {
+    ctx.beginPath(); ctx.moveTo(i*W/5,0); ctx.lineTo(i*W/5,H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*H/5); ctx.lineTo(W,i*H/5); ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle = '#9E9080'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(30,H-30); ctx.lineTo(W-10,H-30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(30,10); ctx.lineTo(30,H-30); ctx.stroke();
+  // Points
+  scatterPoints.forEach(p => {
+    const px = 30 + (p.x/100)*(W-40);
+    const py = (H-30) - (p.y/100)*(H-40);
+    ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2);
+    ctx.fillStyle='#6B8F71'; ctx.fill();
+    ctx.strokeStyle='#4A6B50'; ctx.lineWidth=1; ctx.stroke();
+  });
+  // Trend line
+  if (scatterPoints.length > 2) {
+    const n = scatterPoints.length;
+    const sx = scatterPoints.reduce((a,p)=>a+p.x,0)/n;
+    const sy = scatterPoints.reduce((a,p)=>a+p.y,0)/n;
+    const sxy = scatterPoints.reduce((a,p)=>a+(p.x-sx)*(p.y-sy),0);
+    const sxx = scatterPoints.reduce((a,p)=>a+(p.x-sx)**2,0);
+    const m = sxy/sxx, b = sy - m*sx;
+    const x1=0, y1=m*x1+b, x2=100, y2=m*x2+b;
+    const px1=30, py1=(H-30)-(y1/100)*(H-40);
+    const px2=W-10, py2=(H-30)-(y2/100)*(H-40);
+    ctx.beginPath(); ctx.moveTo(px1,py1); ctx.lineTo(px2,py2);
+    ctx.strokeStyle='#B5633A'; ctx.lineWidth=2; ctx.setLineDash([6,3]); ctx.stroke();
+    ctx.setLineDash([]);
+    const r = sxy/Math.sqrt(sxx * scatterPoints.reduce((a,p)=>a+(p.y-sy)**2,0));
+    document.getElementById('scatterInfo').textContent = `n=${n} titik · r ≈ ${r.toFixed(2)}`;
+  } else {
+    document.getElementById('scatterInfo').textContent = 'Klik untuk tambah titik data';
+  }
+}
+
+function clearScatter() { scatterPoints = []; drawScatter(); }
+
+function addRandomScatter() {
+  for (let i=0; i<10; i++) {
+    const x = Math.random()*90+5;
+    const y = x*0.5 + (Math.random()-0.5)*30 + 10;
+    scatterPoints.push({x, y: Math.min(95, Math.max(5, y))});
+  }
+  drawScatter();
+}
+
+// ── CORRELATION DEMO ──────────────────────────────────────────
+function updateCorrDemo() {
+  const r = parseFloat(document.getElementById('corrSlider').value);
+  const n = parseInt(document.getElementById('nSlider').value);
+  document.getElementById('corrVal').textContent = r.toFixed(2);
+  document.getElementById('nVal').textContent = n;
+  document.getElementById('corrDisplay').textContent = r.toFixed(2);
+  const interp = Math.abs(r)<0.1?'Tidak ada korelasi':Math.abs(r)<0.3?`Korelasi ${r>0?'positif':'negatif'} sangat lemah`:Math.abs(r)<0.5?`Korelasi ${r>0?'positif':'negatif'} lemah`:Math.abs(r)<0.7?`Korelasi ${r>0?'positif':'negatif'} sedang`:Math.abs(r)<0.9?`Korelasi ${r>0?'positif':'negatif'} kuat`:`Korelasi ${r>0?'positif':'negatif'} sangat kuat`;
+  document.getElementById('corrInterpret').textContent = interp;
+  drawCorrDemo(r, n);
+}
+
+function drawCorrDemo(r, n) {
+  const canvas = document.getElementById('corrCanvas');
+  if (!canvas) return;
+  const W = canvas.width = canvas.offsetWidth || 600;
+  const H = canvas.height = 250;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#FDFAF5'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#EDE5D4'; ctx.lineWidth=1;
+  for (let i=1; i<5; i++) {
+    ctx.beginPath(); ctx.moveTo(i*W/5,0); ctx.lineTo(i*W/5,H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*H/5); ctx.lineTo(W,i*H/5); ctx.stroke();
+  }
+  const noise = Math.sqrt(1-r*r);
+  for (let i=0; i<n; i++) {
+    const z1 = randn(), z2 = randn();
+    const x = z1;
+    const y = r*z1 + noise*z2;
+    const px = W/2 + x*W/8;
+    const py = H/2 - y*H/8;
+    if (px>5&&px<W-5&&py>5&&py<H-5) {
+      ctx.beginPath(); ctx.arc(px,py,4,0,Math.PI*2);
+      ctx.fillStyle = r>0?'#6B8F71':'#B5633A';
+      ctx.globalAlpha=0.7; ctx.fill(); ctx.globalAlpha=1;
+    }
+  }
+  // Trend line
+  ctx.beginPath(); ctx.moveTo(20, H/2-(r*H/2)+H/2*(r)); 
+  const tx1=0.1*W, tx2=0.9*W;
+  const ty1=H/2-(r*(tx1-W/2)/W*8)*H/8, ty2=H/2-(r*(tx2-W/2)/W*8)*H/8;
+  ctx.beginPath(); ctx.moveTo(tx1,ty1); ctx.lineTo(tx2,ty2);
+  ctx.strokeStyle='#8B6F47'; ctx.lineWidth=2.5; ctx.setLineDash([8,4]); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function randn() {
+  let u=0,v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+
+// ── FEATURE RANKING DEMO ──────────────────────────────────────
+const featureNames = ['X1: Harga','X2: Usia','X3: Warna','X4: Brand','X5: RAM','X6: Baterai'];
+const featureColors = ['var(--sage)','var(--earth)','var(--terracotta)','var(--olive)','var(--sage-dark)','var(--earth-light)'];
+
+function initFeatureDemo() {
+  const container = document.getElementById('featureSliders');
+  if (!container) return;
+  const initVals = [0.8, 0.3, 0.1, 0.6, 0.7, 0.2];
+  container.innerHTML = featureNames.map((name, i) => `
+    <div class="slider-group">
+      <label>${name}: <strong id="fv${i}">${initVals[i].toFixed(2)}</strong></label>
+      <input type="range" min="-1" max="1" step="0.05" value="${initVals[i]}" oninput="updateFeatureRanking(${i},this.value)">
+    </div>
+  `).join('');
+  updateFeatureRankingAll();
+}
+
+function updateFeatureRanking(idx, val) {
+  document.getElementById('fv'+idx).textContent = parseFloat(val).toFixed(2);
+  updateFeatureRankingAll();
+}
+
+function updateFeatureRankingAll() {
+  const inputs = document.querySelectorAll('#featureSliders input');
+  const vals = Array.from(inputs).map((inp,i)=>({name:featureNames[i], r:parseFloat(inp.value), color:featureColors[i]}));
+  vals.sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));
+  const max = Math.abs(vals[0].r) || 1;
+  const ranking = document.getElementById('featureRanking');
+  ranking.innerHTML = vals.map((v,i) => `
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+      <span style="font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); width:16px;">${i+1}</span>
+      <div style="flex:1; height:22px; background:var(--cream-mid); border-radius:4px; overflow:hidden;">
+        <div style="height:100%; width:${(Math.abs(v.r)/max)*100}%; background:${v.color}; display:flex; align-items:center; padding-left:8px; transition:width 0.4s ease;">
+          <span style="font-size:11px; color:white; font-family:'DM Mono',monospace; white-space:nowrap;">${v.name}</span>
+        </div>
+      </div>
+      <span style="font-family:'DM Mono',monospace; font-size:12px; color:var(--charcoal-mid); width:40px; text-align:right;">${v.r.toFixed(2)}</span>
+    </div>
+  `).join('');
+  const selected = vals.filter(v=>Math.abs(v.r)>=0.3);
+  const selDiv = document.getElementById('selectedFeatures');
+  selDiv.innerHTML = `<div style="font-family:'DM Mono',monospace; font-size:12px; color:var(--stone); margin-bottom:8px; letter-spacing:1px;">FITUR TERPILIH (|r| ≥ 0.30):</div>
+  <div class="pills">${selected.map(v=>`<span class="pill" style="background:${v.color};">${v.name} (${v.r.toFixed(2)})</span>`).join('')}</div>
+  <div style="font-size:13px; color:var(--charcoal-mid); margin-top:8px;">Terpilih ${selected.length} dari ${featureNames.length} fitur</div>`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Render quizzes
+  Object.keys(quizData).forEach(id => {
+    renderQuiz(id, quizData[id]);
+  });
+  renderEssay();
+  renderCard();
+  renderAllCards();
+  initBarDemo();
+  initFeatureDemo();
+  updateProgress();
+
+  // Init canvases after small delay
+  setTimeout(() => {
+    initScatter();
+    updateCorrDemo();
+  }, 100);
+
+  // Resize handler
+  window.addEventListener('resize', () => {
+    const sc = document.getElementById('scatterCanvas');
+    if (sc) { sc.width = sc.offsetWidth; drawScatter(); }
+    updateCorrDemo();
+  });
+});
+</script>
+</body>
+</html>
